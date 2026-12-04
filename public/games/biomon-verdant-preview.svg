@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="320" y1="0" x2="320" y2="360" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D7ED9A"/>
+      <stop offset="1" stop-color="#8BAC0F"/>
+    </linearGradient>
+    <linearGradient id="shell" x1="40" y1="28" x2="600" y2="330" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#397754"/>
+      <stop offset="1" stop-color="#153D2C"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="#102D24"/>
+  <rect x="30" y="24" width="580" height="312" rx="26" fill="url(#shell)" stroke="#A7D58A" stroke-width="4"/>
+  <rect x="58" y="48" width="524" height="252" rx="12" fill="#CFE27A"/>
+  <path d="M58 177h524v111H58z" fill="#8BAC0F"/>
+  <path d="M58 224h524v64H58z" fill="#6F9A25"/>
+  <path d="M58 177h524" stroke="#306230" stroke-width="5"/>
+  <path d="M116 217h32v-24h24v24h24v24h-24v24h-32v-24h-24v-24z" fill="#F1D88A" stroke="#0F380F" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M422 177h24v-16h32v16h24v32h-16v24h-16v16h-32v-16h-16v-24h-16v-16h16z" fill="#55A85C" stroke="#0F380F" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M438 191h8v8h-8zm24 0h8v8h-8z" fill="#F4F7D8"/>
+  <path d="M190 281h28m210 0h28" stroke="#0F380F" stroke-linecap="round" stroke-width="8"/>
+  <circle cx="320" cy="320" r="10" fill="#CFE27A"/>
+  <circle cx="362" cy="320" r="10" fill="#CFE27A"/>
+</svg>
