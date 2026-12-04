@@ -2,7 +2,7 @@
 
 import { Bot, MessageCircle, Send, Sparkles, X } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { useProgress } from "@/components/ProgressProvider";
 import { getSupabaseClient } from "@/lib/supabase";
 
@@ -12,12 +12,10 @@ type ChatMessage = {
   text: string;
 };
 
-type HintLevel = "nudge" | "partial_step" | "structure";
-
 const INITIAL_MESSAGE: ChatMessage = {
   id: 1,
   role: "assistant",
-  text: "Hi! I’m your friendly learning partner. I’ll ask questions, give hints, and help you discover the answer instead of simply giving it away. What would you like to explore?",
+  text: "Hi! I’m Tanglaw’s AI study partner. Ask me about engineering, energy, or simulations.",
 };
 
 export function AiTutor() {
@@ -27,49 +25,29 @@ export function AiTutor() {
 
 function AiTutorPanel({ pathname }: { pathname: string }) {
   const { user } = useProgress();
-  const isQuizInProgress = pathname.startsWith("/quiz/");
-  const lessonRoute = pathname.match(/^\/learn\/([^/]+)\/([^/]+)$/);
-  const lessonId = lessonRoute?.[1] === "circuit-analysis" ? lessonRoute[2] : null;
   const [openPath, setOpenPath] = useState<string | null>(null);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
-  const [hintLevel, setHintLevel] = useState<HintLevel>("nudge");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const tutorSessionId = useRef<string | null>(null);
-  const isOpen = !isQuizInProgress && openPath === pathname;
+  const isOpen = openPath === pathname;
 
   useEffect(() => {
-    const tutorPrompt = new URLSearchParams(window.location.search).get("askTutor");
-    const promptTimer = tutorPrompt
-      ? window.setTimeout(() => {
-        setInput(tutorPrompt.slice(0, 500));
-        setOpenPath(pathname);
-      }, 0)
-      : null;
     const closeWhenTabIsHidden = () => {
       if (document.hidden) setOpenPath(null);
     };
 
     document.addEventListener("visibilitychange", closeWhenTabIsHidden);
     return () => {
-      if (promptTimer !== null) window.clearTimeout(promptTimer);
       document.removeEventListener("visibilitychange", closeWhenTabIsHidden);
     };
-  }, [pathname]);
-
-  function startNewQuestion() {
-    setMessages([INITIAL_MESSAGE]);
-    setHintLevel("nudge");
-    tutorSessionId.current = null;
-    setError(null);
-  }
+  }, []);
 
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const question = input.trim();
 
-    if (!question || isLoading || isQuizInProgress) return;
+    if (!question || isLoading) return;
 
     const userMessage: ChatMessage = { id: Date.now(), role: "user", text: question };
     const updatedMessages = [...messages, userMessage];
@@ -85,11 +63,6 @@ function AiTutorPanel({ pathname }: { pathname: string }) {
 
       const requestBody = {
         messages: updatedMessages.map(({ role, text }) => ({ role, text })),
-        ...(lessonId ? {
-          lessonId,
-          hintLevel,
-          tutorSessionId: tutorSessionId.current ??= crypto.randomUUID(),
-        } : {}),
       };
       const response = await fetch("/api/chat", {
         method: "POST",
@@ -115,17 +88,14 @@ function AiTutorPanel({ pathname }: { pathname: string }) {
         ...current,
         { id: Date.now(), role: "assistant", text: reply },
       ]);
-      if (lessonId) {
-        setHintLevel((current) => current === "nudge" ? "partial_step" : "structure");
-      }
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Unable to contact the learning assistant.");
+      setError(requestError instanceof Error ? requestError.message : "Unable to contact the AI assistant.");
     } finally {
       setIsLoading(false);
     }
   }
 
-  if (!user || isQuizInProgress) return null;
+  if (!user) return null;
 
   return (
     <div className="ai-tutor-enter fixed bottom-5 right-5 z-[60] sm:bottom-6 sm:right-6">
@@ -137,10 +107,8 @@ function AiTutorPanel({ pathname }: { pathname: string }) {
                 <Bot className="h-5 w-5" />
               </span>
               <div>
-                <p className="font-semibold">Friendly Learning AI</p>
-                <p className="text-xs text-sky-100">
-                  {lessonId ? `Lesson hint: ${hintLevel.replace("_", " ")}` : "Learns with you, one step at a time"}
-                </p>
+                <p className="font-semibold">Tanglaw AI Assistant</p>
+                <p className="text-xs text-sky-100">Engineering, energy, and study support</p>
               </div>
             </div>
             <button type="button" onClick={() => setOpenPath(null)} aria-label="Close AI assistant" className="rounded-full p-1.5 hover:bg-white/20">
@@ -167,16 +135,6 @@ function AiTutorPanel({ pathname }: { pathname: string }) {
           {error && <p role="alert" className="border-t border-rose-100 bg-rose-50 px-4 py-2 text-xs text-rose-700">{error}</p>}
 
           <div className="flex gap-2 overflow-x-auto border-t border-slate-100 bg-slate-50 px-3 pb-2">
-            {lessonId && (
-              <button
-                type="button"
-                onClick={startNewQuestion}
-                disabled={isLoading}
-                className="shrink-0 rounded-full border border-sky-200 bg-white px-3 py-1.5 text-xs text-sky-700 hover:bg-sky-50"
-              >
-                Start new question
-              </button>
-            )}
             {["Explain Ohm’s law", "Give me a study tip"].map((prompt) => (
               <button
                 key={prompt}
@@ -189,18 +147,12 @@ function AiTutorPanel({ pathname }: { pathname: string }) {
             ))}
           </div>
 
-          {lessonId && (
-            <p className="bg-slate-50 px-3 pb-2 text-[10px] leading-4 text-slate-500">
-              Lesson and hint levels are logged with a random session ID for research; your account and chat text are not included in this hint log.
-            </p>
-          )}
-
           <form onSubmit={sendMessage} className="flex gap-2 border-t border-slate-200 bg-white p-3">
             <input
               value={input}
               onChange={(event) => setInput(event.target.value)}
-              placeholder="Tell me what you’re learning..."
-              aria-label="Talk to your friendly learning AI"
+              placeholder="Ask a question..."
+              aria-label="Talk to Tanglaw AI Assistant"
               className="min-w-0 flex-1 rounded-full border border-slate-200 px-4 py-2 text-sm text-slate-800 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
             />
             <button type="submit" disabled={isLoading || !input.trim()} aria-label="Send message" className="rounded-full bg-sky-600 p-2.5 text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-50">
@@ -213,7 +165,7 @@ function AiTutorPanel({ pathname }: { pathname: string }) {
       <button
         type="button"
         onClick={() => setOpenPath((current) => current === pathname ? null : pathname)}
-        aria-label={isOpen ? "Close friendly learning AI" : "Open friendly learning AI"}
+        aria-label={isOpen ? "Close Tanglaw AI Assistant" : "Open Tanglaw AI Assistant"}
         className="ml-auto flex items-center gap-2 rounded-full bg-sky-600 px-4 py-3 font-medium text-white shadow-lg shadow-sky-600/30 transition hover:-translate-y-0.5 hover:bg-sky-700"
       >
         {isOpen ? <X className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />}

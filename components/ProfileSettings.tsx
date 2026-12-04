@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowUpRight, Check, ImagePlus, LayoutPanelTop, Moon, Sparkles, Sun, Type, UsersRound } from "lucide-react";
+import { ArrowUpRight, Check, ImagePlus, LayoutPanelTop, Moon, Sparkles, Sun, UsersRound } from "lucide-react";
 import { useAppearance, type AppearanceTheme } from "@/components/AppearanceProvider";
 import { useProgress } from "@/components/ProgressProvider";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
@@ -10,14 +10,12 @@ import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
 type ProfilePreferences = {
   compactLayout: boolean;
   reduceMotion: boolean;
-  showLearningStats: boolean;
   discoverableProfile: boolean;
-  shareLearningProgress: boolean;
   showMascot: boolean;
   showKirby: boolean;
   theme: AppearanceTheme;
 };
-type TogglePreference = "compactLayout" | "reduceMotion" | "showLearningStats" | "discoverableProfile" | "shareLearningProgress" | "showMascot" | "showKirby";
+type TogglePreference = "compactLayout" | "reduceMotion" | "discoverableProfile" | "showMascot" | "showKirby";
 type CommunityPostEligibility = {
   userId: string;
   createdAt: string | null;
@@ -35,9 +33,7 @@ function readPreferences(value: unknown): ProfilePreferences {
   return {
     compactLayout: saved.compactLayout === true,
     reduceMotion: saved.reduceMotion === true,
-    showLearningStats: saved.showLearningStats !== false,
     discoverableProfile: saved.discoverableProfile !== false,
-    shareLearningProgress: saved.shareLearningProgress !== false,
     showMascot: saved.showMascot !== false,
     showKirby: saved.showKirby === true,
     theme: saved.theme === "dark" ? "dark" : "light",
@@ -492,7 +488,7 @@ export function ProfileSettings({ profile = false }: { profile?: boolean }) {
             <div className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-sm font-medium text-slate-100">Appearance</p>
-                <p className="mt-1 text-xs leading-5 text-slate-400">Choose light or dark mode across dEEvelop Learning.</p>
+                <p className="mt-1 text-xs leading-5 text-slate-400">Choose light or dark mode across Tanglaw.</p>
               </div>
               <div role="group" aria-label="Choose appearance" className="appearance-selector inline-flex w-fit rounded-full p-1">
                 <button
@@ -534,28 +530,12 @@ export function ProfileSettings({ profile = false }: { profile?: boolean }) {
               onChange={() => void updatePreference("reduceMotion")}
             />
             <ToggleRow
-              checked={preferences.showLearningStats}
-              description="Show your progress cards on the profile overview."
-              disabled={isSavingPreference || isSavingProfile}
-              icon={Type}
-              label="Show learning stats"
-              onChange={() => void updatePreference("showLearningStats")}
-            />
-            <ToggleRow
               checked={preferences.discoverableProfile}
               description="Let other students find and view your profile in People."
               disabled={isSavingPreference || isSavingProfile}
               icon={UsersRound}
               label="Discoverable profile"
               onChange={() => void updatePreference("discoverableProfile")}
-            />
-            <ToggleRow
-              checked={preferences.shareLearningProgress}
-              description="Show or hide your completed lessons and quiz progress on your People profile."
-              disabled={isSavingPreference || isSavingProfile}
-              icon={Type}
-              label="Share learning progress in People"
-              onChange={() => void updatePreference("shareLearningProgress")}
             />
           </div>
           <p className="mt-2 text-xs leading-5 text-slate-500" role="status">

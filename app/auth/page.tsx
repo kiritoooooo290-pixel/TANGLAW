@@ -11,7 +11,9 @@ import { INSTITUTION_EMAIL_DOMAIN, isEmailPasswordAllowed } from "@/lib/auth-dom
 
 type AuthMode = "signin" | "signup";
 
-const PENDING_GOOGLE_AUTH_KEY = "deevelop-pending-google-auth";
+const PENDING_GOOGLE_AUTH_KEY = "tanglaw-pending-google-auth";
+// Keep in-flight Google sign-ins working across the brand change.
+const LEGACY_PENDING_GOOGLE_AUTH_KEY = "deevelop-pending-google-auth";
 
 type PendingGoogleAuth = {
   mode: AuthMode;
@@ -56,10 +58,12 @@ export default function AuthPage() {
 
   useEffect(() => {
     if (status !== "signed-in" || !user) return;
-    const storedAuth = window.sessionStorage.getItem(PENDING_GOOGLE_AUTH_KEY);
+    const storedAuth = window.sessionStorage.getItem(PENDING_GOOGLE_AUTH_KEY)
+      ?? window.sessionStorage.getItem(LEGACY_PENDING_GOOGLE_AUTH_KEY);
     if (!storedAuth) return;
 
     window.sessionStorage.removeItem(PENDING_GOOGLE_AUTH_KEY);
+    window.sessionStorage.removeItem(LEGACY_PENDING_GOOGLE_AUTH_KEY);
     let pendingAuth: unknown;
     try {
       pendingAuth = JSON.parse(storedAuth);
@@ -115,6 +119,7 @@ export default function AuthPage() {
       await signInWithGoogle();
     } catch (googleError) {
       window.sessionStorage.removeItem(PENDING_GOOGLE_AUTH_KEY);
+      window.sessionStorage.removeItem(LEGACY_PENDING_GOOGLE_AUTH_KEY);
       setMessage(googleError instanceof Error ? googleError.message : "Unable to sign in with G-Suite.");
     } finally {
       setIsGoogleSubmitting(false);
@@ -138,19 +143,19 @@ export default function AuthPage() {
   };
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10 sm:px-6">
+    <main className="relative flex min-h-[100svh] w-full items-center justify-center overflow-hidden px-4 py-6 sm:px-6 sm:py-10">
       <div className="pointer-events-none absolute left-[10%] top-[12%] h-56 w-56 rounded-full bg-sky-200/50 blur-3xl" />
       <div className="pointer-events-none absolute bottom-[8%] right-[8%] h-64 w-64 rounded-full bg-cyan-200/45 blur-3xl" />
 
-      <section className="liquid-glass relative grid w-full max-w-4xl overflow-hidden rounded-[2rem] lg:grid-cols-[0.9fr_1.1fr]">
-        <div className="flex flex-col justify-between border-b border-white/40 p-7 sm:p-10 lg:border-b-0 lg:border-r">
+      <section className="liquid-glass relative grid w-full max-w-4xl overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] lg:grid-cols-[0.9fr_1.1fr]">
+        <div className="flex flex-col justify-between border-b border-white/40 p-5 sm:p-10 lg:border-b-0 lg:border-r">
           <div>
             <Link href="/" className="inline-flex rounded-xl border border-white/70 bg-white/55 px-3 py-2 text-lg font-semibold text-sky-700 shadow-sm">
-              dEEvelop Learning
+              Tanglaw
             </Link>
-            <p className="mt-12 text-sm font-medium uppercase tracking-[0.16em] text-sky-700">Learning workspace</p>
-            <h1 className="mt-3 max-w-sm text-4xl font-semibold tracking-tight text-slate-900">Pick up where your curiosity left off.</h1>
-            <p className="mt-5 max-w-sm text-base leading-7 text-slate-600">Sign in to continue your electrical engineering lessons and keep your progress synced to your account.</p>
+            <p className="mt-10 text-sm font-medium uppercase tracking-[0.16em] text-sky-700 sm:mt-12">Renewable energy learning</p>
+            <h1 className="mt-3 max-w-sm text-3xl font-semibold leading-tight tracking-tight text-slate-900 sm:text-4xl">Pick up where your curiosity left off.</h1>
+            <p className="mt-5 max-w-sm text-base leading-7 text-slate-600">Sign in to continue exploring renewable energy concepts and keep your progress synced to your account.</p>
           </div>
 
           <div className="mt-10 flex items-center gap-3 text-sm text-slate-600">
@@ -159,7 +164,7 @@ export default function AuthPage() {
           </div>
         </div>
 
-        <div className="bg-white/25 p-7 sm:p-10">
+        <div className="bg-white/25 p-5 sm:p-10">
           <div className="flex rounded-full border border-white/60 bg-white/35 p-1 text-sm font-medium text-slate-600">
             <button
               type="button"
@@ -180,7 +185,7 @@ export default function AuthPage() {
           <div className="mt-8">
             <h2 className="text-2xl font-semibold text-slate-900">{mode === "signin" ? "Welcome" : "Create your account"}</h2>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              {mode === "signin" ? "Sign in with G-Suite, or use dEEveloperemail accounts." : "Create an account to save your learning progress."}
+              {mode === "signin" ? "Sign in with G-Suite or an approved email and password." : "Create an account to join the Tanglaw community."}
             </p>
           </div>
 
@@ -251,14 +256,14 @@ export default function AuthPage() {
                   <p className="text-center text-xs text-slate-600">Use your @{INSTITUTION_EMAIL_DOMAIN} account only.</p>
                   <div className="flex items-center gap-3 text-xs text-slate-500">
                     <span className="h-px flex-1 bg-slate-300/70" />
-                    or use dEEveloper email
+                    or use email and password
                     <span className="h-px flex-1 bg-slate-300/70" />
                   </div>
                 </div>
 
                 <label className="block text-sm font-medium text-slate-700">
                   Email
-                  <input type="email" required value={email} onChange={(event) => { setEmail(event.target.value); if (!isEmailPasswordAllowed(event.target.value)) setPassword(""); }} placeholder="your dEEveloper email" autoComplete="email" className="mt-2 w-full rounded-xl border border-white/70 bg-white/55 px-3 py-3 text-slate-900 outline-none ring-sky-300 transition placeholder:text-slate-400 focus:ring-2" />
+                  <input type="email" required value={email} onChange={(event) => { setEmail(event.target.value); if (!isEmailPasswordAllowed(event.target.value)) setPassword(""); }} placeholder="name@example.com" autoComplete="email" className="mt-2 w-full rounded-xl border border-white/70 bg-white/55 px-3 py-3 text-slate-900 outline-none ring-sky-300 transition placeholder:text-slate-400 focus:ring-2" />
                 </label>
 
                 {canUseEmailPassword ? (
@@ -280,7 +285,7 @@ export default function AuthPage() {
                   </>
                 ) : (
                   <p className="text-center text-sm text-slate-600">
-                    Email/password sign-in is available only for dEEveloper accounts. Use G-Suite for your school account.
+                    Email/password sign-in is available only for approved accounts. Use G-Suite for your school account.
                   </p>
                 )}
 

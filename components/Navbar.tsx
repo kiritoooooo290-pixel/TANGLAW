@@ -11,8 +11,6 @@ const navItems = [
   { label: "Home", href: "/" },
   { label: "Community", href: "/community" },
   { label: "People", href: "/people" },
-  { label: "Learn", href: "/learn" },
-  { label: "Quiz", href: "/quiz" },
   { label: "Simulation", href: "/simulation" },
 ];
 
@@ -40,11 +38,11 @@ export function Navbar({ appearance = "default" }: { appearance?: "default" | "d
   };
 
   return (
-    <header className={`${isDark ? "profile-navbar" : ""} sticky top-0 z-50 pt-3 ${isDark ? "px-3 sm:px-5 lg:px-8 2xl:px-12" : "px-3 sm:px-5"}`}>
+    <header className={`${isDark ? "profile-navbar" : ""} sticky top-0 z-50 pt-3 ${isDark ? "px-3 sm:px-5 lg:px-8 2xl:px-12" : "px-4 sm:px-6"}`}>
       <div className={`${isDark ? "liquid-glass-dark w-full max-w-none" : "liquid-glass mx-auto max-w-7xl"} flex items-center justify-between rounded-[22px] px-4 py-3 sm:px-6 lg:px-8`}>
         <Link href="/" className={`flex items-center gap-2 text-lg font-bold tracking-tight ${isDark ? "text-white" : "text-slate-900"}`}>
           <span className={`rounded-2xl px-3 py-1.5 shadow-[0_4px_16px_rgba(15,23,42,0.08)] backdrop-blur-md ${isDark ? "border border-white/15 bg-white/[0.1] text-sky-100" : "border border-white/80 bg-white/75 text-sky-700"}`}>
-            dEEvelop Learning
+            Tanglaw
           </span>
         </Link>
 

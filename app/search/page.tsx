@@ -6,43 +6,16 @@ import { useEffect, useMemo, useState } from "react";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { SearchBar } from "@/components/SearchBar";
-import { circuitLessons, subjects } from "@/lib/mockData";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
-import type { SearchItem } from "@/lib/types";
 
-type SearchResult = SearchItem & {
+type SearchResult = {
   href: string;
+  id: string;
   searchableContent: string;
+  title: string;
+  type: "Post";
+  description: string;
 };
-
-const learningResults: SearchResult[] = [
-  ...subjects.map((subject) => ({
-    id: `subject:${subject.id}`,
-    type: "Subject" as const,
-    title: subject.name,
-    description: subject.description,
-    href: `/learn/${subject.id}`,
-    searchableContent: `${subject.name} ${subject.description}`,
-  })),
-  ...circuitLessons.map((lesson) => ({
-    id: `lesson:${lesson.id}`,
-    type: "Lesson" as const,
-    title: lesson.title,
-    description: `${lesson.subject} · ${lesson.difficulty} · ${lesson.duration}`,
-    href: `/learn/circuit-analysis/${lesson.id}`,
-    searchableContent: [
-      lesson.title,
-      lesson.subject,
-      lesson.difficulty,
-      lesson.duration,
-      lesson.explanation,
-      ...lesson.keyConcepts,
-      ...lesson.equations,
-      ...lesson.examples,
-      lesson.challenge,
-    ].join(" "),
-  })),
-];
 
 export default function SearchPage() {
   const [query, setQuery] = useState("");
@@ -92,8 +65,7 @@ export default function SearchPage() {
     const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
     if (terms.length === 0) return [];
 
-    const searchableResults = [...learningResults, ...communityResults];
-    return searchableResults.filter((item) => {
+    return communityResults.filter((item) => {
       const content = `${item.title} ${item.type} ${item.searchableContent}`.toLowerCase();
       return terms.every((term) => content.includes(term));
     });
@@ -103,15 +75,15 @@ export default function SearchPage() {
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <Navbar />
 
-      <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <main className="page-main page-container page-container--content">
+        <div className="page-card border border-slate-200 bg-white shadow-sm">
           <div className="flex items-center gap-3 text-sky-700">
             <Search className="h-6 w-6" />
             <p className="text-sm font-medium uppercase tracking-[0.14em]">Search</p>
           </div>
 
           <div className="mt-6">
-            <SearchBar value={query} onChange={setQuery} placeholder="Search community and learning content" />
+            <SearchBar value={query} onChange={setQuery} placeholder="Search community posts" />
           </div>
 
           {query.trim() && communityError && <p role="alert" className="mt-5 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{communityError}</p>}

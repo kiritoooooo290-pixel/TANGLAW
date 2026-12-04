@@ -9,52 +9,18 @@ import {
   isEmailPasswordAllowed,
   isInstitutionEmail,
 } from "@/lib/auth-domain";
-import type { QuizTopic } from "@/lib/types";
-
-function isQuizTopic(topic: string): topic is QuizTopic {
-  return topic === "current-and-charge"
-    || topic === "ohms-law"
-    || topic === "power-and-energy"
-    || topic === "efficiency";
-}
-
-export type QuizAttempt = {
-  quizId: string;
-  score: number;
-  total: number;
-  submittedAt: string;
-};
-
-export type QuizAnswerResult = {
-  questionId: string;
-  topic: QuizTopic;
-  lessonId: string;
-  isCorrect: boolean;
-};
-
-export type QuizQuestionAttempt = QuizAnswerResult & {
-  attemptId: number;
-  quizId: string;
-  createdAt: string;
-};
 
 type ProgressStatus = "loading" | "unconfigured" | "signed-out" | "signed-in";
 
 type ProgressContextValue = {
   status: ProgressStatus;
   user: User | null;
-  completedLessonIds: string[];
-  quizAttempts: QuizAttempt[];
-  quizQuestionAttempts: QuizQuestionAttempt[];
   error: string | null;
-  progressLoadError: string | null;
   clearError: () => void;
   signIn: (email: string, password: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
   refreshUser: () => Promise<User | null>;
-  completeLesson: (lessonId: string) => Promise<void>;
-  recordQuizAttempt: (quizId: string, score: number, total: number, results: QuizAnswerResult[]) => Promise<void>;
 };
 
 const ProgressContext = createContext<ProgressContextValue | null>(null);
@@ -67,52 +33,10 @@ export function ProgressProvider({ children }: Readonly<{ children: React.ReactN
   const configured = isSupabaseConfigured();
   const [status, setStatus] = useState<ProgressStatus>(configured ? "loading" : "unconfigured");
   const [user, setUser] = useState<User | null>(null);
-  const [completedLessonIds, setCompletedLessonIds] = useState<string[]>([]);
-  const [quizAttempts, setQuizAttempts] = useState<QuizAttempt[]>([]);
-  const [quizQuestionAttempts, setQuizQuestionAttempts] = useState<QuizQuestionAttempt[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [progressLoadError, setProgressLoadError] = useState<string | null>(null);
   const supabase = useMemo(() => configured ? getSupabaseClient() : null, [configured]);
   const currentUserId = useRef<string | null>(null);
   const rejectedUserId = useRef<string | null>(null);
-
-  const loadProgress = useCallback(async (userId: string) => {
-    if (!supabase) return;
-
-    const [lessonsResult, attemptsResult, questionAttemptsResult] = await Promise.all([
-      supabase.from("lesson_completions").select("lesson_id").eq("user_id", userId),
-      supabase.from("quiz_attempts").select("quiz_id, score, total, submitted_at").eq("user_id", userId).order("submitted_at", { ascending: false }),
-      supabase.from("quiz_question_attempts").select("attempt_id, quiz_id, question_id, topic, lesson_id, is_correct, created_at").eq("user_id", userId).order("created_at", { ascending: false }),
-    ]);
-
-    if (lessonsResult.error) throw lessonsResult.error;
-    if (attemptsResult.error) throw attemptsResult.error;
-    if (questionAttemptsResult.error) throw questionAttemptsResult.error;
-    if (questionAttemptsResult.data.some((row) => !isQuizTopic(row.topic))) {
-      throw new Error("Saved quiz topic data is invalid.");
-    }
-    if (currentUserId.current !== userId) return;
-
-    setCompletedLessonIds(lessonsResult.data.map((row) => row.lesson_id));
-    setQuizAttempts(attemptsResult.data.map((row) => ({
-      quizId: row.quiz_id,
-      score: row.score,
-      total: row.total,
-      submittedAt: row.submitted_at,
-    })));
-    setQuizQuestionAttempts(questionAttemptsResult.data.map((row) => ({
-      attemptId: row.attempt_id,
-      quizId: row.quiz_id,
-      questionId: row.question_id,
-      topic: row.topic,
-      lessonId: row.lesson_id,
-      isCorrect: row.is_correct,
-      createdAt: row.created_at,
-    })));
-    setError(null);
-    setProgressLoadError(null);
-    setStatus("signed-in");
-  }, [supabase]);
 
   useEffect(() => {
     if (!supabase) return;
@@ -127,12 +51,8 @@ export function ProgressProvider({ children }: Readonly<{ children: React.ReactN
         rejectedUserId.current = null;
         setUser(null);
         if (loadTimeout !== null) window.clearTimeout(loadTimeout);
-        setCompletedLessonIds([]);
-        setQuizAttempts([]);
-        setQuizQuestionAttempts([]);
         setStatus("signed-out");
         setError(null);
-        setProgressLoadError(null);
         return;
       }
 
@@ -140,9 +60,6 @@ export function ProgressProvider({ children }: Readonly<{ children: React.ReactN
       const isAllowedGoogleUser = provider === "google" && isInstitutionEmail(activeUser.email);
       const isAllowedPasswordUser = provider === "email" && isEmailPasswordAllowed(activeUser.email);
       setUser(null);
-      setCompletedLessonIds([]);
-      setQuizAttempts([]);
-      setQuizQuestionAttempts([]);
       setStatus("loading");
       if (loadTimeout !== null) window.clearTimeout(loadTimeout);
       if (!isAllowedGoogleUser && !isAllowedPasswordUser) {
@@ -179,9 +96,6 @@ export function ProgressProvider({ children }: Readonly<{ children: React.ReactN
               : "G-Suite access is limited to students in EE Batch 23.";
             rejectedUserId.current = activeUser.id;
             setUser(null);
-            setCompletedLessonIds([]);
-            setQuizAttempts([]);
-            setQuizQuestionAttempts([]);
             try {
               const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
               if (signOutError) throw signOutError;
@@ -198,21 +112,14 @@ export function ProgressProvider({ children }: Readonly<{ children: React.ReactN
           }
 
           setUser(activeUser);
-          await loadProgress(activeUser.id).catch((loadError: Error) => {
-            if (!active || currentUserId.current !== activeUser.id) return;
-            const message = messageFromError(loadError);
-            setError(message);
-            setProgressLoadError(message);
-            setStatus("signed-in");
-          });
+          setStatus("signed-in");
+          setError(null);
         })().catch(async (eligibilityError: unknown) => {
           if (!active || currentUserId.current !== activeUser.id) return;
           console.error("Unable to verify EE workspace access:", eligibilityError);
           const reason = "Unable to verify access to EE Batch 23. Please try again later.";
           rejectedUserId.current = activeUser.id;
           setUser(null);
-          setCompletedLessonIds([]);
-          setQuizAttempts([]);
           try {
             const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
             if (signOutError) throw signOutError;
@@ -235,7 +142,7 @@ export function ProgressProvider({ children }: Readonly<{ children: React.ReactN
       currentUserId.current = null;
       subscription.unsubscribe();
     };
-  }, [loadProgress, supabase]);
+  }, [supabase]);
 
   const signIn = useCallback(async (email: string, password: string) => {
     if (!supabase) throw new Error("Supabase is not configured. Follow the setup steps in README.md.");
@@ -288,78 +195,15 @@ export function ProgressProvider({ children }: Readonly<{ children: React.ReactN
     return data.user;
   }, [supabase]);
 
-  const completeLesson = useCallback(async (lessonId: string) => {
-    if (!supabase || !user) throw new Error("Sign in to save lesson progress.");
-
-    const { error: saveError } = await supabase
-      .from("lesson_completions")
-      .upsert({ user_id: user.id, lesson_id: lessonId }, { onConflict: "user_id,lesson_id" });
-    if (saveError) {
-      setError(messageFromError(saveError));
-      throw saveError;
-    }
-
-    setCompletedLessonIds((current) => current.includes(lessonId) ? current : [...current, lessonId]);
-    setError(null);
-  }, [supabase, user]);
-
-  const recordQuizAttempt = useCallback(async (
-    quizId: string,
-    score: number,
-    total: number,
-    results: QuizAnswerResult[],
-  ) => {
-    if (!supabase || !user) throw new Error("Sign in to save quiz progress.");
-
-    const { data: attemptId, error: saveError } = await supabase.rpc("record_quiz_attempt_with_results", {
-      p_quiz_id: quizId,
-      p_score: score,
-      p_total: total,
-      p_results: results.map((result) => ({
-        question_id: result.questionId,
-        topic: result.topic,
-        lesson_id: result.lessonId,
-        is_correct: result.isCorrect,
-      })),
-    });
-    if (saveError) {
-      setError(messageFromError(saveError));
-      throw saveError;
-    }
-
-    setQuizAttempts((current) => [{
-      quizId,
-      score,
-      total,
-      submittedAt: new Date().toISOString(),
-    }, ...current]);
-    setQuizQuestionAttempts((current) => [
-      ...results.map((result) => ({
-        ...result,
-        attemptId,
-        quizId,
-        createdAt: new Date().toISOString(),
-      })),
-      ...current,
-    ]);
-    setError(null);
-  }, [supabase, user]);
-
   const value: ProgressContextValue = {
     status,
     user,
-    completedLessonIds,
-    quizAttempts,
-    quizQuestionAttempts,
     error,
-    progressLoadError,
     clearError: () => setError(null),
     signIn,
     signInWithGoogle,
     signOut,
     refreshUser,
-    completeLesson,
-    recordQuizAttempt,
   };
 
   return (

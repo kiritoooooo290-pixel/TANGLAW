@@ -25,7 +25,7 @@ function describeError(error: unknown) {
 
 export function ProfileCover({ userId }: { userId: string }) {
   const { user, refreshUser } = useProgress();
-  const accountLabel = user?.email?.trim().toLowerCase() === "rzie@test.com" ? "dEEvelop admin" : "dEEvelop member";
+  const accountLabel = user?.email?.trim().toLowerCase() === "rzie@test.com" ? "Tanglaw admin" : "Tanglaw member";
   const coverPath = getCoverPath(user?.user_metadata.profile_cover_path);
   const [coverUrl, setCoverUrl] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);

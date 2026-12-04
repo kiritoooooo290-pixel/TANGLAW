@@ -10,7 +10,6 @@ import { FollowCounts } from "@/components/FollowCounts";
 import { MyCommunityPosts } from "@/components/MyCommunityPosts";
 import { Navbar } from "@/components/Navbar";
 import { useProgress } from "@/components/ProgressProvider";
-import { circuitLessons, quizTopicLabels } from "@/lib/mockData";
 import { getSupabaseClient } from "@/lib/supabase";
 
 type DiscoverableProfile = {
@@ -29,17 +28,6 @@ type FollowState = {
   canFollow: boolean;
 };
 
-type DiscoverableLearningProgress = {
-  user_id: string;
-  learning_progress_visible: boolean;
-  completed_lesson_ids: string[];
-  quiz_attempt_count: number;
-  total_answers: number;
-  correct_answers: number;
-  weakest_topic: keyof typeof quizTopicLabels | null;
-  weakest_lesson_id: string | null;
-};
-
 function isUuid(value: string) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
@@ -48,7 +36,6 @@ export default function PublicProfilePage({ userId }: { userId: string }) {
   const router = useRouter();
   const { status, user } = useProgress();
   const [profile, setProfile] = useState<DiscoverableProfile | null>(null);
-  const [learningProgress, setLearningProgress] = useState<DiscoverableLearningProgress | null>(null);
   const [avatar, setAvatar] = useState<{ path: string; url: string } | null>(null);
   const [avatarError, setAvatarError] = useState<{ path: string; message: string } | null>(null);
   const [followState, setFollowState] = useState<FollowState | null>(null);
@@ -77,20 +64,14 @@ export default function PublicProfilePage({ userId }: { userId: string }) {
         return;
       }
 
-      const [{ data: stats, error: statsError }, { data: learningStats, error: learningStatsError }] = await Promise.all([
-        supabase.rpc("get_user_follow_stats", { target_user_ids: [userId] }),
-        supabase.rpc("get_discoverable_learning_progress", { target_user_ids: [userId] }),
-      ]);
+      const { data: stats, error: statsError } = await supabase
+        .rpc("get_user_follow_stats", { target_user_ids: [userId] });
       if (statsError) throw statsError;
-      if (learningStatsError) throw learningStatsError;
       const followStats = stats.find((item) => item.user_id === userId);
       if (!followStats) throw new Error("Unable to load this profile's follow status.");
-      const progress = learningStats.find((item) => item.user_id === userId);
-      if (!progress) throw new Error("Unable to load this student's shared learning progress.");
 
       if (active) {
         setProfile(foundProfile);
-        setLearningProgress(progress);
         setFollowState({
           isFollowing: followStats.is_following,
           canFollow: foundProfile.can_follow,
@@ -247,57 +228,6 @@ export default function PublicProfilePage({ userId }: { userId: string }) {
                 {profileAvatarError && <p role="status" className="text-xs text-amber-200">Profile picture unavailable: {profileAvatarError}</p>}
                 {error && <p role="alert" className="text-sm text-rose-200">{error}</p>}
               </div>
-            </section>
-            <section className="profile-glass mt-6 rounded-[1.75rem] p-5 sm:p-7" aria-labelledby="study-progress-heading">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sky-200">Study partner snapshot</p>
-              <h2 id="study-progress-heading" className="mt-2 text-2xl font-semibold text-white">Learning progress</h2>
-              {!learningProgress?.learning_progress_visible ? (
-                <p className="mt-4 text-sm text-slate-300">This student has chosen not to share their learning progress.</p>
-              ) : (
-                <>
-              <div className="mt-5 grid gap-3 sm:grid-cols-3">
-                <div className="profile-glass-inset rounded-2xl p-4">
-                  <p className="text-2xl font-semibold text-white">{learningProgress?.completed_lesson_ids.length ?? 0}/{circuitLessons.length}</p>
-                  <p className="mt-1 text-sm text-slate-300">Topics completed</p>
-                </div>
-                <div className="profile-glass-inset rounded-2xl p-4">
-                  <p className="text-2xl font-semibold text-white">{learningProgress?.quiz_attempt_count ?? 0}</p>
-                  <p className="mt-1 text-sm text-slate-300">Quiz attempts</p>
-                </div>
-                <div className="profile-glass-inset rounded-2xl p-4">
-                  <p className="text-2xl font-semibold text-white">
-                    {learningProgress && learningProgress.total_answers > 0
-                      ? `${Math.round((learningProgress.correct_answers / learningProgress.total_answers) * 100)}%`
-                      : "—"}
-                  </p>
-                  <p className="mt-1 text-sm text-slate-300">Quiz accuracy</p>
-                </div>
-              </div>
-              <div className="mt-5">
-                <p className="text-sm font-medium text-slate-100">Completed lessons</p>
-                {learningProgress?.completed_lesson_ids.length ? (
-                  <ul className="mt-3 flex flex-wrap gap-2">
-                    {circuitLessons.filter((lesson) => learningProgress.completed_lesson_ids.includes(lesson.id)).map((lesson) => (
-                      <li key={lesson.id}>
-                        <Link href={`/learn/circuit-analysis/${lesson.id}`} className="inline-flex rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs text-slate-200 hover:bg-white/[0.12]">
-                          {lesson.title}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="mt-2 text-sm text-slate-400">No lessons marked complete yet.</p>
-                )}
-              </div>
-              {learningProgress?.weakest_topic && learningProgress.weakest_lesson_id && (
-                <p className="mt-4 text-sm text-slate-300">
-                  Currently practicing: <Link href={`/learn/circuit-analysis/${learningProgress.weakest_lesson_id}`} className="font-medium text-sky-200 hover:underline">
-                    {quizTopicLabels[learningProgress.weakest_topic]}
-                  </Link>
-                </p>
-              )}
-                </>
-              )}
             </section>
             <div className="mt-6">
               <MyCommunityPosts

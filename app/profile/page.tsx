@@ -4,10 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import {
   ArrowUpRight,
-  Award,
-  BookOpen,
   Camera,
-  ChartNoAxesCombined,
   FileText,
   Images,
   LockKeyhole,
@@ -26,14 +23,12 @@ import { MyCommunityPosts } from "@/components/MyCommunityPosts";
 import { PrivatePhotoGallery } from "@/components/PrivatePhotoGallery";
 import { FollowCounts } from "@/components/FollowCounts";
 import { useProgress } from "@/components/ProgressProvider";
-import { circuitLessons, getWeakestQuizTopic, quizTopicLabels } from "@/lib/mockData";
 
 const profileTabs = [
   { id: "overview", label: "Overview", icon: Sparkles },
   { id: "posts", label: "Posts", icon: FileText },
   { id: "photos", label: "Photos", icon: Images },
   { id: "saved", label: "Saved", icon: LockKeyhole },
-  { id: "learning", label: "Learning", icon: BookOpen },
   { id: "settings", label: "Settings", icon: Settings2 },
 ] as const;
 
@@ -42,7 +37,6 @@ type ProfileTab = (typeof profileTabs)[number]["id"];
 type ProfilePreferences = {
   compactLayout?: boolean;
   reduceMotion?: boolean;
-  showLearningStats?: boolean;
   discoverableProfile?: boolean;
 };
 
@@ -56,7 +50,7 @@ function getProfilePreferences(value: unknown): ProfilePreferences {
 }
 
 export default function ProfilePage() {
-  const { status, user, completedLessonIds, quizAttempts, quizQuestionAttempts, progressLoadError } = useProgress();
+  const { status, user } = useProgress();
   const [selectedTab, setSelectedTab] = useState<ProfileTab>("overview");
 
   if (status === "loading") {
@@ -81,7 +75,7 @@ export default function ProfilePage() {
               <UserRound className="h-8 w-8" />
             </div>
             <p className="mt-6 text-sm font-semibold uppercase tracking-[0.18em] text-sky-200">Your account</p>
-            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-5xl">Your corner of dEEvelop</h1>
+            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-5xl">Your corner of Tanglaw</h1>
             <p className="mx-auto mt-4 max-w-xl text-base leading-7 text-slate-300">
               Sign in to manage your profile and continue your learning journey.
             </p>
@@ -105,21 +99,7 @@ export default function ProfilePage() {
   const bio = metadataValue(user.user_metadata.bio, "");
   const role = user.user_metadata.role === "faculty" ? "faculty" : "student";
   const profilePreferences = getProfilePreferences(user.user_metadata.profile_preferences);
-  const showLearningStats = profilePreferences.showLearningStats !== false;
   const isProfileDiscoverable = profilePreferences.discoverableProfile !== false;
-  const completedCount = circuitLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length;
-  const completedLessons = circuitLessons.filter((lesson) => completedLessonIds.includes(lesson.id));
-  const weakestTopic = getWeakestQuizTopic(quizQuestionAttempts);
-  const answeredTotal = quizAttempts.reduce((total, attempt) => total + attempt.total, 0);
-  const correctTotal = quizAttempts.reduce((total, attempt) => total + attempt.score, 0);
-  const hasProgress = !progressLoadError;
-  const quizAccuracy = !hasProgress ? "Unavailable" : answeredTotal ? `${Math.round((correctTotal / answeredTotal) * 100)}%` : "—";
-  const cards = [
-    { label: "Lessons completed", value: hasProgress ? `${completedCount}/${circuitLessons.length}` : "—", icon: BookOpen, color: "text-cyan-200" },
-    { label: "Course progress", value: hasProgress ? `${Math.round((completedCount / circuitLessons.length) * 100)}%` : "—", icon: ChartNoAxesCombined, color: "text-violet-200" },
-    { label: "Quiz attempts", value: hasProgress ? String(quizAttempts.length) : "—", icon: Award, color: "text-amber-200" },
-    { label: "Quiz accuracy", value: quizAccuracy, icon: Sparkles, color: "text-emerald-200" },
-  ];
 
   const renderActivePanel = () => {
     switch (selectedTab) {
@@ -131,74 +111,9 @@ export default function ProfilePage() {
         return <SavedCommunityPosts key={`saved:${user.id}`} userId={user.id} profile />;
       case "settings":
         return <ProfileSettings key={`settings:${user.id}`} profile />;
-      case "learning":
-        return (
-          <section className="profile-glass rounded-[1.75rem] p-5 sm:p-7" aria-labelledby="learning-heading">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sky-200">Your progress</p>
-            <h2 id="learning-heading" className="mt-2 text-2xl font-semibold text-white">Learning snapshot</h2>
-            <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              {cards.map(({ label, value, icon: Icon, color }) => (
-                <div key={label} className="profile-glass-inset rounded-2xl p-4">
-                  <Icon className={`h-5 w-5 ${color}`} />
-                  <p className="mt-4 text-2xl font-semibold text-white">{value}</p>
-                  <p className="mt-1 text-sm text-slate-300">{label}</p>
-                </div>
-              ))}
-            </div>
-            {progressLoadError && <p role="alert" className="mt-4 text-sm text-rose-200">{progressLoadError}</p>}
-            <div className="mt-6">
-              <h3 className="text-sm font-semibold text-white">Topics completed</h3>
-              {completedLessons.length ? (
-                <ul className="mt-3 flex flex-wrap gap-2">
-                  {completedLessons.map((lesson) => (
-                    <li key={lesson.id}>
-                      <Link href={`/learn/circuit-analysis/${lesson.id}`} className="inline-flex rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs text-slate-200 hover:bg-white/[0.12]">
-                        {lesson.title}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-2 text-sm text-slate-400">Complete a lesson to add it to your study record.</p>
-              )}
-            </div>
-            {weakestTopic && (
-              <p className="mt-4 text-sm text-slate-300">
-                Good next step: <Link href={`/learn/circuit-analysis/${weakestTopic.lessonId}`} className="font-medium text-sky-200 hover:underline">
-                  review {quizTopicLabels[weakestTopic.topic]}
-                </Link>
-              </p>
-            )}
-            <Link href="/learn" className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.08] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/[0.14]">
-              Continue learning <ArrowUpRight className="h-4 w-4" />
-            </Link>
-          </section>
-        );
       default:
         return (
           <div className="profile-overview-stack">
-            {showLearningStats && <section className="profile-glass rounded-[1.75rem] p-5 sm:p-7">
-              <div className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sky-200">Learning snapshot</p>
-                  <h2 className="mt-2 text-2xl font-semibold text-white">Your progress, at a glance</h2>
-                </div>
-                <button type="button" onClick={() => setSelectedTab("learning")} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.08] px-4 py-2 text-sm font-medium text-slate-100 transition hover:bg-white/[0.14]">
-                  View stats <ArrowUpRight className="h-4 w-4" />
-                </button>
-              </div>
-              <div className="mt-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
-                {cards.map(({ label, value, icon: Icon, color }) => (
-                  <div key={label} className="profile-glass-inset rounded-2xl p-4">
-                    <Icon className={`h-5 w-5 ${color}`} />
-                    <p className="mt-4 text-2xl font-semibold text-white">{value}</p>
-                    <p className="mt-1 text-xs leading-5 text-slate-300">{label}</p>
-                  </div>
-                ))}
-              </div>
-              {progressLoadError && <p role="alert" className="mt-4 text-sm text-rose-200">{progressLoadError}</p>}
-            </section>}
-
             <MyCommunityPosts key={`overview-posts:${user.id}`} userId={user.id} profile />
 
             <section className="profile-glass flex flex-col gap-4 rounded-[1.75rem] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
@@ -251,23 +166,6 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            {showLearningStats && (
-              <div className="profile-hero-stats pointer-events-auto mt-6">
-                <div className="profile-glass-inset rounded-2xl px-4 py-3">
-                  <p className="text-lg font-semibold text-white">{hasProgress ? completedCount : "—"}</p>
-                  <p className="text-xs text-slate-400">Lessons</p>
-                </div>
-                <div className="profile-glass-inset rounded-2xl px-4 py-3">
-                  <p className="text-lg font-semibold text-white">{hasProgress ? quizAttempts.length : "—"}</p>
-                  <p className="text-xs text-slate-400">Quiz attempts</p>
-                </div>
-                <div className="profile-glass-inset rounded-2xl px-4 py-3">
-                  <p className="text-lg font-semibold text-white">{user.created_at ? new Date(user.created_at).toLocaleDateString(undefined, { month: "short", year: "numeric" }) : "—"}</p>
-                  <p className="text-xs text-slate-400">Member since</p>
-                </div>
-              </div>
-            )}
-
             <button
               type="button"
               onClick={() => setSelectedTab("settings")}
@@ -303,37 +201,6 @@ export default function ProfilePage() {
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sky-200">Your account</p>
             <h2 className="profile-display-name mt-2 break-all text-xl font-semibold text-white">{displayName}</h2>
             <p className="mt-1 break-all text-sm text-slate-400">{user.email}</p>
-
-            {showLearningStats && <div className="mt-6 grid grid-cols-2 gap-3">
-              <div className="profile-glass-inset rounded-2xl p-4">
-                <p className="text-xl font-semibold text-white">{hasProgress ? completedCount : "—"}</p>
-                <p className="mt-1 text-xs text-slate-400">Lessons done</p>
-              </div>
-              <div className="profile-glass-inset rounded-2xl p-4">
-                <p className="text-xl font-semibold text-white">{hasProgress ? quizAccuracy : "—"}</p>
-                <p className="mt-1 text-xs text-slate-400">Quiz accuracy</p>
-              </div>
-            </div>}
-
-            {showLearningStats && <div className="profile-glass-inset mt-3 rounded-2xl p-4">
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-sm font-medium text-slate-200">Course progress</p>
-                <p className="text-xs font-semibold text-sky-100">{hasProgress ? `${Math.round((completedCount / circuitLessons.length) * 100)}%` : "—"}</p>
-              </div>
-              <div
-                role="progressbar"
-                aria-label="Course progress"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={hasProgress ? Math.round((completedCount / circuitLessons.length) * 100) : undefined}
-                className="profile-progress-track mt-3"
-              >
-                <span style={{ width: hasProgress ? `${Math.round((completedCount / circuitLessons.length) * 100)}%` : "0%" }} />
-              </div>
-              <button type="button" onClick={() => setSelectedTab("learning")} className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-sky-200 transition hover:text-white">
-                See learning details <ArrowUpRight className="h-3.5 w-3.5" />
-              </button>
-            </div>}
 
             <div className="mt-7 border-t border-white/10 pt-5">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Quick access</p>

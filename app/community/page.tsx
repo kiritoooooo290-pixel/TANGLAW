@@ -30,12 +30,12 @@ export default function CommunityPage() {
     <div className={`community-theme min-h-screen ${isLight ? "bg-[#edf2f6] text-slate-900" : "bg-[#0e1113] text-slate-100"}`}>
       <Navbar />
 
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className={`rounded-[2rem] border p-6 shadow-[0_20px_60px_rgba(2,6,23,0.2)] md:p-7 ${isLight ? "border-sky-200/80 bg-[radial-gradient(circle_at_top_left,_rgba(125,211,252,0.18),_rgba(255,255,255,0.96)_36%,_rgba(226,232,240,0.9)_100%)]" : "border-sky-400/20 bg-[radial-gradient(circle_at_top_left,_rgba(14,165,233,0.18),_rgba(17,24,39,0.9)_40%,_rgba(15,23,42,0.96)_100%)]"}`}>
+      <main className="page-main page-container page-container--content">
+        <div className={`page-card border shadow-[0_20px_60px_rgba(2,6,23,0.2)] ${isLight ? "border-sky-200/80 bg-[radial-gradient(circle_at_top_left,_rgba(125,211,252,0.18),_rgba(255,255,255,0.96)_36%,_rgba(226,232,240,0.9)_100%)]" : "border-sky-400/20 bg-[radial-gradient(circle_at_top_left,_rgba(14,165,233,0.18),_rgba(17,24,39,0.9)_40%,_rgba(15,23,42,0.96)_100%)]"}`}>
           <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
             <div className="max-w-2xl">
               <p className={`text-sm font-semibold uppercase tracking-[0.14em] ${isLight ? "text-sky-700" : "text-sky-300"}`}>Community</p>
-              <h1 className={`mt-2 text-3xl font-semibold tracking-tight sm:text-4xl ${isLight ? "text-slate-900" : "text-white"}`}>dEEvelop Community</h1>
+              <h1 className={`mt-2 text-3xl font-semibold tracking-tight sm:text-4xl ${isLight ? "text-slate-900" : "text-white"}`}>Tanglaw Community</h1>
               <p className={`mt-3 text-base leading-7 ${isLight ? "text-slate-700" : "text-slate-300"}`}>
                 Ask questions, share worked examples, and learn from the reasoning of students who have already solved the problem.
               </p>
