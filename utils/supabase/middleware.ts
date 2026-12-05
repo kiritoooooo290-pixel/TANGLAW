@@ -5,9 +5,17 @@ import type { Database } from "@/lib/database.types";
 import { getSupabaseConfig } from "./config";
 
 export async function updateSession(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+  const isAuthRoute = pathname === "/auth" || pathname.startsWith("/auth/");
+  const isApiRoute = pathname.startsWith("/api/");
+
   const config = getSupabaseConfig();
 
   if (!config) {
+    if (!isAuthRoute && !isApiRoute) {
+      return NextResponse.redirect(new URL("/auth", request.url));
+    }
+
     return NextResponse.next({ request });
   }
 
@@ -29,9 +37,13 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  const { error } = await supabase.auth.getUser();
+  const { data: { user }, error } = await supabase.auth.getUser();
   if (error && !(error instanceof AuthSessionMissingError)) {
     throw error;
+  }
+
+  if (!user && !isAuthRoute && !isApiRoute) {
+    return NextResponse.redirect(new URL("/auth", request.url));
   }
 
   return supabaseResponse;

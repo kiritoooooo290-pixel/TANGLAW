@@ -129,15 +129,12 @@ export default function AuthPage() {
       try {
         const supabase = getSupabaseClient();
         const { display_name: displayName, role: accountRole, year_level: accountYearLevel } = signupProfile;
-        const { error: metadataError } = await supabase.auth.updateUser({
-          data: { role: accountRole, year_level: accountYearLevel },
-        });
-        if (metadataError) throw metadataError;
-
-        const { error: nameError } = await supabase.rpc("update_profile_display_name", {
+        const { error: profileError } = await supabase.rpc("complete_google_signup_profile", {
           new_display_name: displayName,
+          new_role: accountRole,
+          new_year_level: accountYearLevel,
         });
-        if (nameError) throw nameError;
+        if (profileError) throw profileError;
 
         const updatedUser = await refreshUser();
         if (!updatedUser || !hasCompletedSignupProfile(updatedUser.user_metadata)) {
