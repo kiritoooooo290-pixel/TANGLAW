@@ -11,3 +11,10 @@ export function isEmailPasswordAllowed(email: string | null | undefined) {
   const normalizedEmail = email.trim().toLowerCase();
   return normalizedEmail.endsWith("@g.com") || normalizedEmail.endsWith("@test.com");
 }
+
+export function getSafeRedirectPath(value: string | null | undefined) {
+  if (typeof value !== "string") return "/";
+  if (!value.startsWith("/") || value.startsWith("//")) return "/";
+  if (value === "/auth" || value.startsWith("/auth/") || value.startsWith("/auth?")) return "/";
+  return value;
+}

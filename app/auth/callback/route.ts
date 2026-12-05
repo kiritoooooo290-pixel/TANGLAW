@@ -1,10 +1,13 @@
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/utils/supabase/server";
+import { getSafeRedirectPath } from "@/lib/auth-domain";
 
 export async function GET(request: NextRequest) {
   const callbackUrl = new URL("/auth", request.url);
   const code = request.nextUrl.searchParams.get("code");
+  const next = getSafeRedirectPath(request.nextUrl.searchParams.get("next"));
+  callbackUrl.searchParams.set("next", next);
 
   if (!code) {
     callbackUrl.searchParams.set("auth_error", "google");

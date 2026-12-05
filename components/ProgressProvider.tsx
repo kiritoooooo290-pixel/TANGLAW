@@ -18,7 +18,7 @@ type ProgressContextValue = {
   error: string | null;
   clearError: () => void;
   signIn: (email: string, password: string) => Promise<void>;
-  signInWithGoogle: () => Promise<void>;
+  signInWithGoogle: (nextPath?: string) => Promise<void>;
   signOut: () => Promise<void>;
   refreshUser: () => Promise<User | null>;
 };
@@ -158,13 +158,16 @@ export function ProgressProvider({ children }: Readonly<{ children: React.ReactN
     }
   }, [supabase]);
 
-  const signInWithGoogle = useCallback(async () => {
+  const signInWithGoogle = useCallback(async (nextPath = "/") => {
     if (!supabase) throw new Error("Supabase is not configured. Follow the setup steps in README.md.");
     setError(null);
+    const safeNext = nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/";
+    const callbackUrl = new URL("/auth/callback", window.location.origin);
+    callbackUrl.searchParams.set("next", safeNext);
     const { error: authError } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
+        redirectTo: callbackUrl.toString(),
         queryParams: { hd: INSTITUTION_EMAIL_DOMAIN, prompt: "select_account" },
       },
     });

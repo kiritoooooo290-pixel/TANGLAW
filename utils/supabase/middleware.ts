@@ -5,9 +5,19 @@ import type { Database } from "@/lib/database.types";
 import { getSupabaseConfig } from "./config";
 
 export async function updateSession(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+  const isAuthRoute = pathname === "/auth" || pathname.startsWith("/auth/");
+  const isApiRoute = pathname.startsWith("/api/");
+
   const config = getSupabaseConfig();
 
   if (!config) {
+    if (!isAuthRoute && !isApiRoute) {
+      const redirectUrl = new URL("/auth", request.url);
+      redirectUrl.searchParams.set("next", `${pathname}${request.nextUrl.search}`);
+      return NextResponse.redirect(redirectUrl);
+    }
+
     return NextResponse.next({ request });
   }
 
@@ -29,9 +39,15 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  const { error } = await supabase.auth.getUser();
+  const { data: { user }, error } = await supabase.auth.getUser();
   if (error && !(error instanceof AuthSessionMissingError)) {
     throw error;
+  }
+
+  if (!user && !isAuthRoute && !isApiRoute) {
+    const redirectUrl = new URL("/auth", request.url);
+    redirectUrl.searchParams.set("next", `${pathname}${request.nextUrl.search}`);
+    return NextResponse.redirect(redirectUrl);
   }
 
   return supabaseResponse;
