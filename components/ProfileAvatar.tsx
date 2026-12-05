@@ -252,9 +252,9 @@ export function ProfileAvatar({ userId, displayName }: { userId: string; display
 
   return (
     <div id="profile-avatar" className="flex flex-col items-center gap-2">
-      <div className="profile-avatar-frame group relative flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-[#10151e] bg-gradient-to-br from-sky-300 via-cyan-400 to-violet-400 text-3xl font-bold text-slate-950 shadow-[0_12px_42px_rgba(56,189,248,0.28)] sm:h-[17rem] sm:w-[17rem] sm:text-6xl">
+      <div className="profile-avatar-frame group relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-[#10151e] bg-gradient-to-br from-sky-300 via-cyan-400 to-violet-400 text-2xl font-bold text-slate-950 shadow-[0_12px_42px_rgba(56,189,248,0.28)] sm:h-32 sm:w-32 sm:text-4xl lg:h-40 lg:w-40 lg:text-5xl 2xl:h-44 2xl:w-44">
         {avatarUrl ? (
-          <Image src={avatarUrl} alt={`${displayName}'s profile picture`} fill sizes="(min-width: 640px) 272px, 112px" unoptimized className="object-cover" />
+          <Image src={avatarUrl} alt={`${displayName}'s profile picture`} fill sizes="(min-width: 1536px) 176px, (min-width: 1024px) 160px, (min-width: 640px) 128px, 96px" unoptimized className="object-cover" />
         ) : isLoading ? (
           <LoaderCircle className="h-7 w-7 animate-spin text-slate-900" />
         ) : (
