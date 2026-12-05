@@ -201,8 +201,8 @@ export default function PublicProfilePage({ userId }: { userId: string }) {
         {user && profile && followState && (
           <>
             <section className="profile-glass overflow-hidden rounded-[2rem]">
-              <div className="profile-cover relative flex h-36 items-end p-4 sm:h-56 sm:p-8">
-                <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-slate-950/25 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-sky-100/90 backdrop-blur-xl sm:left-8 sm:top-7 sm:px-3 sm:tracking-[0.18em]">
+              <div className="profile-cover relative flex h-36 items-end p-6 sm:h-56 sm:p-8">
+                <span className="absolute left-6 top-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-slate-950/25 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-sky-100/90 backdrop-blur-xl sm:left-8 sm:top-7">
                   <UsersRound className="h-3.5 w-3.5" /> Discoverable profile
                 </span>
                 <div className="relative flex w-full flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
