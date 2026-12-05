@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useProgress } from "@/components/ProgressProvider";
 import { getSupabaseClient } from "@/lib/supabase";
-import { INSTITUTION_EMAIL_DOMAIN, isEmailPasswordAllowed } from "@/lib/auth-domain";
+import { getSafeRedirectPath, INSTITUTION_EMAIL_DOMAIN, isEmailPasswordAllowed } from "@/lib/auth-domain";
 
 type AuthMode = "signin" | "signup";
 
@@ -55,6 +55,11 @@ function hasCompletedSignupProfile(metadata: {
 export default function AuthPage() {
   const router = useRouter();
   const { refreshUser, signIn, signInWithGoogle, status, user } = useProgress();
+  const [postAuthPath] = useState(() => (
+    typeof window === "undefined"
+      ? "/"
+      : getSafeRedirectPath(new URLSearchParams(window.location.search).get("next"))
+  ));
   const [mode, setMode] = useState<AuthMode>("signin");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -115,7 +120,7 @@ export default function AuthPage() {
         return;
       }
 
-      router.replace("/");
+      router.replace(postAuthPath);
       return;
     }
 
@@ -141,13 +146,13 @@ export default function AuthPage() {
           throw new Error("Your profile details were not returned after saving. Please try again.");
         }
 
-        router.replace("/");
+        router.replace(postAuthPath);
       } catch (updateError: unknown) {
         window.sessionStorage.setItem(PENDING_GOOGLE_AUTH_KEY, storedAuth);
         setMessage(updateError instanceof Error ? updateError.message : "Unable to save your account information.");
       }
     })();
-  }, [refreshUser, router, status, user]);
+  }, [postAuthPath, refreshUser, router, status, user]);
 
   const handleGoogleSignIn = async () => {
     setMessage("");
@@ -173,7 +178,7 @@ export default function AuthPage() {
 
     window.sessionStorage.setItem(PENDING_GOOGLE_AUTH_KEY, JSON.stringify(pendingAuth));
     try {
-      await signInWithGoogle();
+      await signInWithGoogle(postAuthPath);
     } catch (googleError) {
       window.sessionStorage.removeItem(PENDING_GOOGLE_AUTH_KEY);
       window.sessionStorage.removeItem(LEGACY_PENDING_GOOGLE_AUTH_KEY);
@@ -191,7 +196,7 @@ export default function AuthPage() {
 
     try {
       await signIn(email, password);
-      router.push("/");
+      router.push(postAuthPath);
     } catch (submitError) {
       setMessage(submitError instanceof Error ? submitError.message : "Unable to complete authentication.");
     } finally {

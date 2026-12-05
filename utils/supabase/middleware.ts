@@ -13,7 +13,9 @@ export async function updateSession(request: NextRequest) {
 
   if (!config) {
     if (!isAuthRoute && !isApiRoute) {
-      return NextResponse.redirect(new URL("/auth", request.url));
+      const redirectUrl = new URL("/auth", request.url);
+      redirectUrl.searchParams.set("next", `${pathname}${request.nextUrl.search}`);
+      return NextResponse.redirect(redirectUrl);
     }
 
     return NextResponse.next({ request });
@@ -43,7 +45,9 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (!user && !isAuthRoute && !isApiRoute) {
-    return NextResponse.redirect(new URL("/auth", request.url));
+    const redirectUrl = new URL("/auth", request.url);
+    redirectUrl.searchParams.set("next", `${pathname}${request.nextUrl.search}`);
+    return NextResponse.redirect(redirectUrl);
   }
 
   return supabaseResponse;

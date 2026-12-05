@@ -12,9 +12,10 @@ export function AuthGate({ children }: Readonly<{ children: React.ReactNode }>) 
 
   useEffect(() => {
     if (!isAuthRoute && (status === "signed-out" || status === "unconfigured")) {
-      router.replace("/auth");
+      const next = `${pathname}${window.location.search}`;
+      router.replace(`/auth?next=${encodeURIComponent(next)}`);
     }
-  }, [isAuthRoute, router, status]);
+  }, [isAuthRoute, pathname, router, status]);
 
   if (isAuthRoute || status === "signed-in") {
     return children;
