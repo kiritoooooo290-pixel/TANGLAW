@@ -54,7 +54,7 @@ function hasCompletedSignupProfile(metadata: {
 
 export default function AuthPage() {
   const router = useRouter();
-  const { signIn, signInWithGoogle, status, user } = useProgress();
+  const { refreshUser, signIn, signInWithGoogle, status, user } = useProgress();
   const [mode, setMode] = useState<AuthMode>("signin");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -119,25 +119,47 @@ export default function AuthPage() {
       return;
     }
 
-    void getSupabaseClient().auth.updateUser({ data: pendingAuth.profile })
-      .then(({ error: updateError }) => {
-        if (updateError) {
-          setMessage(updateError.message);
-          return;
+    const signupProfile = pendingAuth.profile;
+    if (!signupProfile) {
+      window.setTimeout(() => setMessage("Unable to restore the sign-up details. Please try again."), 0);
+      return;
+    }
+
+    void (async () => {
+      try {
+        const supabase = getSupabaseClient();
+        const { display_name: displayName, role: accountRole, year_level: accountYearLevel } = signupProfile;
+        const { error: metadataError } = await supabase.auth.updateUser({
+          data: { role: accountRole, year_level: accountYearLevel },
+        });
+        if (metadataError) throw metadataError;
+
+        const { error: nameError } = await supabase.rpc("update_profile_display_name", {
+          new_display_name: displayName,
+        });
+        if (nameError) throw nameError;
+
+        const updatedUser = await refreshUser();
+        if (!updatedUser || !hasCompletedSignupProfile(updatedUser.user_metadata)) {
+          throw new Error("Your profile details were not returned after saving. Please try again.");
         }
+
         router.replace("/");
-      })
-      .catch((updateError: unknown) => {
+      } catch (updateError: unknown) {
         window.sessionStorage.setItem(PENDING_GOOGLE_AUTH_KEY, storedAuth);
         setMessage(updateError instanceof Error ? updateError.message : "Unable to save your account information.");
-      });
-  }, [router, status, user]);
+      }
+    })();
+  }, [refreshUser, router, status, user]);
 
   const handleGoogleSignIn = async () => {
     setMessage("");
-    if (mode === "signup" && !fullName.trim()) {
-      setMessage("Enter your name to create an account.");
-      return;
+    const cleanedName = fullName.trim();
+    if (mode === "signup") {
+      if (cleanedName.length < 2 || cleanedName.length > 40) {
+        setMessage("Enter a name between 2 and 40 characters to create an account.");
+        return;
+      }
     }
     setIsGoogleSubmitting(true);
     const pendingAuth: PendingGoogleAuth = {
@@ -145,7 +167,7 @@ export default function AuthPage() {
       startedAt: Date.now(),
       ...(mode === "signup" ? {
         profile: {
-          display_name: fullName.trim(),
+          display_name: cleanedName,
           role,
           year_level: role === "student" ? yearLevel : "",
         },
@@ -240,7 +262,7 @@ export default function AuthPage() {
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   <label className="text-sm font-medium text-slate-700">
                     Full name
-                    <input required value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder="Your name" className="mt-2 w-full rounded-xl border border-white/70 bg-white/55 px-3 py-2.5 text-slate-900 outline-none ring-sky-300 focus:ring-2" />
+                    <input required minLength={2} maxLength={40} value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder="Your name" className="mt-2 w-full rounded-xl border border-white/70 bg-white/55 px-3 py-2.5 text-slate-900 outline-none ring-sky-300 focus:ring-2" />
                   </label>
                   <label className="text-sm font-medium text-slate-700">
                     I am a
