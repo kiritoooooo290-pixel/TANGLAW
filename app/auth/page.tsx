@@ -146,7 +146,7 @@ export default function AuthPage() {
         <div className="flex flex-col justify-between border-b border-white/40 p-7 sm:p-10 lg:border-b-0 lg:border-r">
           <div>
             <Link href="/" className="inline-flex rounded-xl border border-white/70 bg-white/55 px-3 py-2 text-lg font-semibold text-sky-700 shadow-sm">
-              dEEvelop Learning
+              Tanglaw
             </Link>
             <p className="mt-12 text-sm font-medium uppercase tracking-[0.16em] text-sky-700">Learning workspace</p>
             <h1 className="mt-3 max-w-sm text-4xl font-semibold tracking-tight text-slate-900">Pick up where your curiosity left off.</h1>
@@ -180,7 +180,7 @@ export default function AuthPage() {
           <div className="mt-8">
             <h2 className="text-2xl font-semibold text-slate-900">{mode === "signin" ? "Welcome" : "Create your account"}</h2>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              {mode === "signin" ? "Sign in with G-Suite, or use dEEveloperemail accounts." : "Create an account to save your learning progress."}
+              {mode === "signin" ? "Sign in with your school account or an eligible personal email." : "Create an account to save your learning progress."}
             </p>
           </div>
 
@@ -251,14 +251,14 @@ export default function AuthPage() {
                   <p className="text-center text-xs text-slate-600">Use your @{INSTITUTION_EMAIL_DOMAIN} account only.</p>
                   <div className="flex items-center gap-3 text-xs text-slate-500">
                     <span className="h-px flex-1 bg-slate-300/70" />
-                    or use dEEveloper email
+                    or use an eligible personal email
                     <span className="h-px flex-1 bg-slate-300/70" />
                   </div>
                 </div>
 
                 <label className="block text-sm font-medium text-slate-700">
                   Email
-                  <input type="email" required value={email} onChange={(event) => { setEmail(event.target.value); if (!isEmailPasswordAllowed(event.target.value)) setPassword(""); }} placeholder="your dEEveloper email" autoComplete="email" className="mt-2 w-full rounded-xl border border-white/70 bg-white/55 px-3 py-3 text-slate-900 outline-none ring-sky-300 transition placeholder:text-slate-400 focus:ring-2" />
+                  <input type="email" required value={email} onChange={(event) => { setEmail(event.target.value); if (!isEmailPasswordAllowed(event.target.value)) setPassword(""); }} placeholder="you@example.com" autoComplete="email" className="mt-2 w-full rounded-xl border border-white/70 bg-white/55 px-3 py-3 text-slate-900 outline-none ring-sky-300 transition placeholder:text-slate-400 focus:ring-2" />
                 </label>
 
                 {canUseEmailPassword ? (
@@ -280,7 +280,7 @@ export default function AuthPage() {
                   </>
                 ) : (
                   <p className="text-center text-sm text-slate-600">
-                    Email/password sign-in is available only for dEEveloper accounts. Use G-Suite for your school account.
+                    Email/password sign-in is available only for eligible personal accounts. Use your school account for institutional access.
                   </p>
                 )}
 

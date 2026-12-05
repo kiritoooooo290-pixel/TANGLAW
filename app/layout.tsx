@@ -24,8 +24,8 @@ const profileBubble = Fredoka({
 });
 
 export const metadata: Metadata = {
-  title: "dEEvelop Learning",
-  description: "A modern learning platform for Electrical Engineering students.",
+  title: "Tanglaw | Renewable Energy Simulation Hub",
+  description: "Explore renewable energy through interactive simulations and practical electrical engineering lessons.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

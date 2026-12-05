@@ -35,7 +35,7 @@ export default function CommunityPage() {
           <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
             <div className="max-w-2xl">
               <p className={`text-sm font-semibold uppercase tracking-[0.14em] ${isLight ? "text-sky-700" : "text-sky-300"}`}>Community</p>
-              <h1 className={`mt-2 text-3xl font-semibold tracking-tight sm:text-4xl ${isLight ? "text-slate-900" : "text-white"}`}>dEEvelop Community</h1>
+              <h1 className={`mt-2 text-3xl font-semibold tracking-tight sm:text-4xl ${isLight ? "text-slate-900" : "text-white"}`}>Tanglaw Community</h1>
               <p className={`mt-3 text-base leading-7 ${isLight ? "text-slate-700" : "text-slate-300"}`}>
                 Ask questions, share worked examples, and learn from the reasoning of students who have already solved the problem.
               </p>

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Bot, MessageCircle, Send, Sparkles, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
@@ -125,7 +126,22 @@ function AiTutorPanel({ pathname }: { pathname: string }) {
     }
   }
 
-  if (!user || isQuizInProgress) return null;
+  if (isQuizInProgress) return null;
+
+  if (!user) {
+    return (
+      <div className="ai-tutor-enter fixed bottom-5 right-5 z-[60] sm:bottom-6 sm:right-6">
+        <Link
+          href="/auth"
+          aria-label="Sign in to chat with the Tanglaw assistant"
+          className="ml-auto flex items-center gap-2 rounded-full bg-sky-600 px-4 py-3 font-medium text-white shadow-lg shadow-sky-600/30 transition hover:-translate-y-0.5 hover:bg-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2"
+        >
+          <MessageCircle className="h-5 w-5" aria-hidden="true" />
+          <span className="hidden sm:inline">Ask Tanglaw</span>
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="ai-tutor-enter fixed bottom-5 right-5 z-[60] sm:bottom-6 sm:right-6">

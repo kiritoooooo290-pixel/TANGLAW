@@ -173,7 +173,7 @@ export default function SimulationPage() {
                 <a href="https://www.falstad.com/circuit/" target="_blank" rel="noreferrer" className="font-medium text-sky-700 underline decoration-sky-300 underline-offset-2 hover:text-sky-900">
                   Paul Falstad / Falstad.com
                 </a>
-                . dEEvelop Learning does not claim ownership of this simulation.
+                . Tanglaw does not claim ownership of this simulation.
               </p>
             </div>
           </section>

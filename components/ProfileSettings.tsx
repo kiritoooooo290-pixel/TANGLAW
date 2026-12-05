@@ -322,7 +322,7 @@ export function ProfileSettings({ profile = false }: { profile?: boolean }) {
             <div className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-sm font-medium text-slate-100">Appearance</p>
-                <p className="mt-1 text-xs leading-5 text-slate-400">Choose light or dark mode across dEEvelop Learning.</p>
+                <p className="mt-1 text-xs leading-5 text-slate-400">Choose light or dark mode across Tanglaw.</p>
               </div>
               <div role="group" aria-label="Choose appearance" className="appearance-selector inline-flex w-fit rounded-full p-1">
                 <button

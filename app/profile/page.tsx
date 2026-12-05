@@ -81,7 +81,7 @@ export default function ProfilePage() {
               <UserRound className="h-8 w-8" />
             </div>
             <p className="mt-6 text-sm font-semibold uppercase tracking-[0.18em] text-sky-200">Your account</p>
-            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-5xl">Your corner of dEEvelop</h1>
+            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-5xl">Your corner of Tanglaw</h1>
             <p className="mx-auto mt-4 max-w-xl text-base leading-7 text-slate-300">
               Sign in to manage your profile and continue your learning journey.
             </p>

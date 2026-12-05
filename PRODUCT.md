@@ -12,7 +12,7 @@ The primary users are electrical engineering students who need structured learni
 
 ## Product Purpose
 
-`dEEvelop Learning` helps Electrical Engineering students build understanding and confidence in core concepts by combining lesson-based learning, hands-on circuit practice, quiz feedback, and community discussion. Success means students complete learning activities, improve their understanding of course material, stay engaged with the platform, and can learn from peers and tutors in a supportive environment.
+`Tanglaw` helps Electrical Engineering students build understanding and confidence in core concepts by combining lesson-based learning, hands-on circuit practice, quiz feedback, and community discussion. Success means students complete learning activities, improve their understanding of course material, stay engaged with the platform, and can learn from peers and tutors in a supportive environment.
 
 ## Positioning
 
@@ -34,7 +34,7 @@ The platform is a Next.js web app backed by Supabase for authentication, profile
 
 ## Brand Commitments
 
-The product name is `dEEvelop Learning`. The experience is academic, modern, and student-first, with a clear engineering emphasis and a supportive learning-community tone. The repository's UI language uses a clean, bright learning aesthetic with sky-blue accents and practical, approachable product copy.
+The product name is `Tanglaw`. The experience is academic, modern, and student-first, with a clear engineering emphasis and a supportive learning-community tone. The repository's UI language uses a clean, bright learning aesthetic with sky-blue accents and practical, approachable product copy.
 
 ## Evidence on Hand
 
