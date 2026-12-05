@@ -8,6 +8,14 @@ import { getSupabaseClient } from "@/lib/supabase";
 
 const bucketName = "user-profile-covers";
 const maxFileSize = 5 * 1024 * 1024;
+const adminEmails = new Set([
+  "rzie@test.com",
+  "23-07535@g.batstate-u.edu.ph",
+  "23-04187@g.batstate-u.edu.ph",
+  "23-03562@g.batstate-u.edu.ph",
+  "23-06334@g.batstate-u.edu.ph",
+  "23-01265@g.batstate-u.edu.ph",
+]);
 const fileExtensions: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
@@ -25,7 +33,8 @@ function describeError(error: unknown) {
 
 export function ProfileCover({ userId }: { userId: string }) {
   const { user, refreshUser } = useProgress();
-  const accountLabel = user?.email?.trim().toLowerCase() === "rzie@test.com" ? "Tanglaw admin" : "Tanglaw member";
+  const email = user?.email?.trim().toLowerCase() ?? "";
+  const accountLabel = adminEmails.has(email) ? "Tanglaw Admin" : "Tanglaw member";
   const coverPath = getCoverPath(user?.user_metadata.profile_cover_path);
   const [coverUrl, setCoverUrl] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
