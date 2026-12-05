@@ -21,8 +21,11 @@ export function AuthGate({ children }: Readonly<{ children: React.ReactNode }>) 
   }
 
   return (
-    <main className="flex min-h-[100svh] items-center justify-center bg-slate-50 text-sm text-slate-600" role="status">
-      Checking your sign-in...
+    <main className="flex min-h-[100svh] items-center justify-center bg-[#f3f5f7] px-4" role="status">
+      <div className="flex items-center gap-3 text-sm font-medium text-slate-600" aria-live="polite">
+        <span className="h-2 w-2 rounded-full bg-sky-700" aria-hidden="true" />
+        Checking your account
+      </div>
     </main>
   );
 }
