@@ -95,7 +95,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Unable to verify your access. Please try again later." }, { status: 503 });
   }
   if (!isEligible) {
-    return Response.json({ error: "G-Suite access is limited to students in EE Batch 23." }, { status: 403 });
+    return Response.json({ error: "G-Suite access is limited to students in EE." }, { status: 403 });
   }
 
   let rawBody: string;

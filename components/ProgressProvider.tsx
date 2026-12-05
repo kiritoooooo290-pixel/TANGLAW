@@ -93,7 +93,7 @@ export function ProgressProvider({ children }: Readonly<{ children: React.ReactN
           if (eligibilityError || isEligible !== true) {
             const reason = eligibilityError
               ? "Unable to verify access to EE Batch 23. Please try again later."
-              : "G-Suite access is limited to students in EE Batch 23.";
+              : "G-Suite access is limited to students in EE.";
             rejectedUserId.current = activeUser.id;
             setUser(null);
             try {
