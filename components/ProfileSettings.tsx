@@ -436,16 +436,16 @@ export function ProfileSettings({ profile = false }: { profile?: boolean }) {
           <div className="mt-4 flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
             <div className="flex h-20 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-950/30">
               <Image
-                src="/eepy-car.gif"
-                alt="Eepy car"
-                width={480}
-                height={480}
+                src="/rainbow-star.gif"
+                alt="Pink character riding a rainbow"
+                width={498}
+                height={364}
                 unoptimized
                 className="h-auto w-[76.1%]"
               />
             </div>
             <div className="min-w-0">
-              <p className="font-medium text-slate-100">Eepy car</p>
+              <p className="font-medium text-slate-100">Rainbow rider</p>
               <p className="mt-1 text-xs leading-5 text-slate-400">
                 {communityPostError
                   ? "Unable to verify whether this companion is unlocked."
@@ -462,10 +462,10 @@ export function ProfileSettings({ profile = false }: { profile?: boolean }) {
               : !canEquipKirby
                 ? "Post at least once in Community to unlock this companion."
                 : preferences.showKirby
-                    ? "Eepy car is equipped and visible."
+                  ? "The rainbow rider is equipped and visible."
                   : hasReachedCompanionLimit
                     ? `Unequip a companion first. You can equip up to ${MAX_EQUIPPED_COMPANIONS}.`
-                      : "Equip Eepy car to show it around the website."}
+                    : "Equip the rainbow rider to show it around the website."}
             disabled={
               isSavingPreference
               || isSavingProfile
@@ -474,7 +474,7 @@ export function ProfileSettings({ profile = false }: { profile?: boolean }) {
               || (!preferences.showKirby && hasReachedCompanionLimit)
             }
             icon={Sparkles}
-            label="Equip Eepy car"
+            label="Equip rainbow rider"
             onChange={() => void updatePreference("showKirby")}
           />
         </section>
