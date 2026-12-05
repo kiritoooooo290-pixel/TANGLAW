@@ -177,27 +177,20 @@ export default function ProfilePage() {
       default:
         return (
           <div className="profile-overview-stack">
-            {showLearningStats && <section className="profile-glass rounded-[1.75rem] p-5 sm:p-7">
-              <div className="flex flex-wrap items-end justify-between gap-4">
+            <section className="profile-glass rounded-[1.75rem] p-5 sm:p-7" aria-labelledby="achievements-heading">
+              <div className="flex items-start gap-4">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-amber-200/15 bg-amber-300/[0.08] text-amber-200">
+                  <Award className="h-6 w-6" aria-hidden="true" />
+                </span>
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sky-200">Learning snapshot</p>
-                  <h2 className="mt-2 text-2xl font-semibold text-white">Your progress, at a glance</h2>
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-amber-200">Coming soon</p>
+                  <h2 id="achievements-heading" className="mt-2 text-2xl font-semibold text-white">Achievements</h2>
+                  <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">
+                    We’re preparing milestones and badges to celebrate your learning journey. Your achievements will appear here in a future update.
+                  </p>
                 </div>
-                <button type="button" onClick={() => setSelectedTab("learning")} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.08] px-4 py-2 text-sm font-medium text-slate-100 transition hover:bg-white/[0.14]">
-                  View stats <ArrowUpRight className="h-4 w-4" />
-                </button>
               </div>
-              <div className="mt-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
-                {cards.map(({ label, value, icon: Icon, color }) => (
-                  <div key={label} className="profile-glass-inset rounded-2xl p-4">
-                    <Icon className={`h-5 w-5 ${color}`} />
-                    <p className="mt-4 text-2xl font-semibold text-white">{value}</p>
-                    <p className="mt-1 text-xs leading-5 text-slate-300">{label}</p>
-                  </div>
-                ))}
-              </div>
-              {progressLoadError && <p role="alert" className="mt-4 text-sm text-rose-200">{progressLoadError}</p>}
-            </section>}
+            </section>
 
             <MyCommunityPosts key={`overview-posts:${user.id}`} userId={user.id} profile />
 
