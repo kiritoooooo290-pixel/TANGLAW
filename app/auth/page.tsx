@@ -102,6 +102,7 @@ export default function AuthPage() {
         router.replace("/");
       })
       .catch((updateError: unknown) => {
+        window.sessionStorage.setItem(PENDING_GOOGLE_AUTH_KEY, storedAuth);
         setMessage(updateError instanceof Error ? updateError.message : "Unable to save your account information.");
       });
   }, [router, status, user]);
