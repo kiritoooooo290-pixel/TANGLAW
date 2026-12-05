@@ -46,9 +46,9 @@ export function DraggableMascot({
       && "showKirby" in savedPreferences
       && savedPreferences.showKirby === true
     );
-  const imageSrc = companion === "pixel-cat" ? "/pixel-cat.gif" : "/rainbow-star.gif";
-  const companionName = companion === "pixel-cat" ? "pixel cat" : "rainbow rider";
-  const imageHeight = companion === "pixel-cat" ? 277 : 364;
+  const imageSrc = companion === "pixel-cat" ? "/pixel-cat.gif" : "/eepy-car.gif";
+  const companionName = companion === "pixel-cat" ? "pixel cat" : "Eepy car";
+  const imageHeight = companion === "pixel-cat" ? 277 : 480;
   const buttonRef = useRef<HTMLButtonElement>(null);
   const dragStartRef = useRef<DragStart | null>(null);
   const [position, setPosition] = useState<Position | null>(null);
