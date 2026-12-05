@@ -224,7 +224,7 @@ export default function ProfilePage() {
       <main className="profile-main mx-auto w-full max-w-[96rem] pb-14 pt-7">
         <section className="profile-hero profile-glass overflow-hidden rounded-[2rem]">
           <ProfileCover key={`cover:${user.id}`} userId={user.id} />
-          <div className="profile-hero-content pointer-events-none relative px-5 pb-6 sm:px-2 sm:pb-8">
+          <div className="profile-hero-content pointer-events-none relative px-5 pb-6 sm:px-6 sm:pb-8 lg:px-8">
             <div className="profile-identity-row relative -mt-12 pointer-events-none flex flex-col gap-5 md:-mt-[5.75rem] md:flex-row md:items-start md:justify-between">
               <div className="profile-identity pointer-events-auto flex items-start gap-4 md:gap-3">
                 <ProfileAvatar key={`avatar:${user.id}`} userId={user.id} displayName={displayName} />
