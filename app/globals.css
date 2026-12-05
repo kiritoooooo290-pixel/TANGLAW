@@ -614,7 +614,7 @@ html[data-theme="dark"] .profile-avatar-crop-panel .hover\:bg-slate-50:hover {
 }
 
 .profile-main {
-  padding-inline: clamp(0.5rem, 0.75vw, 1rem);
+  padding-inline: clamp(1rem, 2.5vw, 2.5rem);
 }
 
 .profile-layout {
@@ -803,7 +803,7 @@ html[data-theme="dark"] .profile-avatar-crop-panel .hover\:bg-slate-50:hover {
 
 @media (max-width: 640px) {
   .profile-main {
-    padding-inline: 0.75rem;
+    padding-inline: clamp(1rem, 4vw, 1.5rem);
     padding-top: 1rem;
   }
 
