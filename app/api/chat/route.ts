@@ -37,7 +37,10 @@ export async function POST(request: Request) {
   const apiKey = process.env.GEMINI_API_KEY?.trim().replace(/^["']|["']$/g, "").trim();
   if (!apiKey) {
     console.error("GEMINI_API_KEY is missing in this environment.");
-    return Response.json({ error: "The server is missing its Gemini API key." }, { status: 500 });
+    return Response.json(
+      { error: "Gemini is not configured on this server. Set GEMINI_API_KEY in the server environment, then restart or redeploy the app." },
+      { status: 500 },
+    );
   }
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
