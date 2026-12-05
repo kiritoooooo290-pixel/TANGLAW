@@ -297,36 +297,16 @@ export default function ProfilePage() {
             <h2 className="profile-display-name mt-2 break-all text-xl font-semibold text-white">{displayName}</h2>
             <p className="mt-1 break-all text-sm text-slate-400">{user.email}</p>
 
-            {showLearningStats && <div className="mt-6 grid grid-cols-2 gap-3">
-              <div className="profile-glass-inset rounded-2xl p-4">
-                <p className="text-xl font-semibold text-white">{hasProgress ? completedCount : "—"}</p>
-                <p className="mt-1 text-xs text-slate-400">Lessons done</p>
+            <section className="profile-glass-inset mt-6 rounded-2xl p-4" aria-labelledby="account-achievements-heading">
+              <div className="flex items-center gap-2">
+                <Award className="h-4 w-4 text-amber-200" aria-hidden="true" />
+                <h3 id="account-achievements-heading" className="text-sm font-semibold text-white">Achievements</h3>
               </div>
-              <div className="profile-glass-inset rounded-2xl p-4">
-                <p className="text-xl font-semibold text-white">{hasProgress ? quizAccuracy : "—"}</p>
-                <p className="mt-1 text-xs text-slate-400">Quiz accuracy</p>
-              </div>
-            </div>}
-
-            {showLearningStats && <div className="profile-glass-inset mt-3 rounded-2xl p-4">
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-sm font-medium text-slate-200">Course progress</p>
-                <p className="text-xs font-semibold text-sky-100">{hasProgress ? `${Math.round((completedCount / circuitLessons.length) * 100)}%` : "—"}</p>
-              </div>
-              <div
-                role="progressbar"
-                aria-label="Course progress"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={hasProgress ? Math.round((completedCount / circuitLessons.length) * 100) : undefined}
-                className="profile-progress-track mt-3"
-              >
-                <span style={{ width: hasProgress ? `${Math.round((completedCount / circuitLessons.length) * 100)}%` : "0%" }} />
-              </div>
-              <button type="button" onClick={() => setSelectedTab("learning")} className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-sky-200 transition hover:text-white">
-                See learning details <ArrowUpRight className="h-3.5 w-3.5" />
-              </button>
-            </div>}
+              <p className="mt-2 text-xs font-medium text-amber-200">Coming soon</p>
+              <p className="mt-1 text-xs leading-5 text-slate-400">
+                Milestones and badges will appear here in a future update.
+              </p>
+            </section>
 
             <div className="mt-7 border-t border-white/10 pt-5">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Quick access</p>
