@@ -169,8 +169,11 @@ export function ProgressProvider({ children }: Readonly<{ children: React.ReactN
       },
     });
     if (authError) {
-      setError(messageFromError(authError));
-      throw authError;
+      const errorMessage = authError.message.toLowerCase().includes("provider is not enabled")
+        ? "Google sign-in is disabled in this Supabase project. A project admin must enable Google and configure its OAuth client credentials under Authentication > Sign In / Providers."
+        : messageFromError(authError);
+      setError(errorMessage);
+      throw new Error(errorMessage);
     }
   }, [supabase]);
 
