@@ -164,7 +164,7 @@ export function ProgressProvider({ children }: Readonly<{ children: React.ReactN
     const { error: authError } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/auth`,
+        redirectTo: `${window.location.origin}/auth/callback`,
         queryParams: { hd: INSTITUTION_EMAIL_DOMAIN, prompt: "select_account" },
       },
     });

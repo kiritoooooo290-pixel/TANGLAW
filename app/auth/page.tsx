@@ -57,6 +57,17 @@ export default function AuthPage() {
   const canUseEmailPassword = isEmailPasswordAllowed(email);
 
   useEffect(() => {
+    const callbackError = new URLSearchParams(window.location.search).get("auth_error");
+    if (callbackError !== "google") return;
+
+    window.setTimeout(
+      () => setMessage("Google sign-in failed. Check that Google is enabled in Supabase and this callback URL is allowlisted."),
+      0,
+    );
+    window.history.replaceState(null, "", window.location.pathname);
+  }, []);
+
+  useEffect(() => {
     if (status !== "signed-in" || !user) return;
     const storedAuth = window.sessionStorage.getItem(PENDING_GOOGLE_AUTH_KEY)
       ?? window.sessionStorage.getItem(LEGACY_PENDING_GOOGLE_AUTH_KEY);
