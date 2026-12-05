@@ -55,11 +55,6 @@ function hasCompletedSignupProfile(metadata: {
 export default function AuthPage() {
   const router = useRouter();
   const { refreshUser, signIn, signInWithGoogle, status, user } = useProgress();
-  const [postAuthPath] = useState(() => (
-    typeof window === "undefined"
-      ? "/"
-      : getSafeRedirectPath(new URLSearchParams(window.location.search).get("next"))
-  ));
   const [mode, setMode] = useState<AuthMode>("signin");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -81,11 +76,16 @@ export default function AuthPage() {
       () => setMessage("Google sign-in failed. Check that Google is enabled in Supabase and this callback URL is allowlisted."),
       0,
     );
-    window.history.replaceState(null, "", window.location.pathname);
+    const cleanedUrl = new URL(window.location.href);
+    cleanedUrl.searchParams.delete("auth_error");
+    window.history.replaceState(null, "", `${cleanedUrl.pathname}${cleanedUrl.search}`);
   }, []);
 
   useEffect(() => {
     if (status !== "signed-in" || !user) return;
+    const postAuthPath = getSafeRedirectPath(
+      new URLSearchParams(window.location.search).get("next"),
+    );
     const storedAuth = window.sessionStorage.getItem(PENDING_GOOGLE_AUTH_KEY)
       ?? window.sessionStorage.getItem(LEGACY_PENDING_GOOGLE_AUTH_KEY);
     if (!storedAuth) return;
@@ -139,7 +139,10 @@ export default function AuthPage() {
           new_role: accountRole,
           new_year_level: accountYearLevel,
         });
-        if (profileError) throw profileError;
+        if (profileError) {
+          const alreadyConfigured = profileError.message.toLowerCase().includes("already has a tanglaw profile");
+          if (!alreadyConfigured) throw profileError;
+        }
 
         const updatedUser = await refreshUser();
         if (!updatedUser || !hasCompletedSignupProfile(updatedUser.user_metadata)) {
@@ -152,10 +155,13 @@ export default function AuthPage() {
         setMessage(updateError instanceof Error ? updateError.message : "Unable to save your account information.");
       }
     })();
-  }, [postAuthPath, refreshUser, router, status, user]);
+  }, [refreshUser, router, status, user]);
 
   const handleGoogleSignIn = async () => {
     setMessage("");
+    const postAuthPath = getSafeRedirectPath(
+      new URLSearchParams(window.location.search).get("next"),
+    );
     const cleanedName = fullName.trim();
     if (mode === "signup") {
       if (cleanedName.length < 2 || cleanedName.length > 40) {
@@ -192,6 +198,9 @@ export default function AuthPage() {
     event.preventDefault();
     if (mode !== "signin") return;
     setMessage("");
+    const postAuthPath = getSafeRedirectPath(
+      new URLSearchParams(window.location.search).get("next"),
+    );
     setIsSubmitting(true);
 
     try {
@@ -357,8 +366,13 @@ export default function AuthPage() {
                   </p>
                 )}
 
-                {message && <p role="status" className="text-sm font-medium text-slate-700">{message}</p>}
               </>
+            )}
+
+            {message && (
+              <p role="status" className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-700">
+                {message}
+              </p>
             )}
           </form>
         </div>
