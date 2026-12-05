@@ -40,6 +40,18 @@ function isPendingGoogleAuth(value: unknown): value is PendingGoogleAuth {
     && typeof value.profile.year_level === "string";
 }
 
+function hasCompletedSignupProfile(metadata: {
+  display_name?: unknown;
+  role?: unknown;
+  year_level?: unknown;
+}) {
+  return typeof metadata.display_name === "string"
+    && metadata.display_name.trim().length > 0
+    && (metadata.role === "student" || metadata.role === "faculty")
+    && typeof metadata.year_level === "string"
+    && (metadata.role === "faculty" || metadata.year_level.trim().length > 0);
+}
+
 export default function AuthPage() {
   const router = useRouter();
   const { signIn, signInWithGoogle, status, user } = useProgress();
@@ -89,6 +101,20 @@ export default function AuthPage() {
     }
 
     if (pendingAuth.mode === "signin") {
+      if (!hasCompletedSignupProfile(user.user_metadata)) {
+        void getSupabaseClient().auth.signOut({ scope: "local" })
+          .then(({ error: signOutError }) => {
+            if (signOutError) throw signOutError;
+            setMessage("This Google account has not completed Tanglaw sign-up. Choose Sign Up first, then enter your full name and year level.");
+          })
+          .catch((signOutError: unknown) => {
+            setMessage(signOutError instanceof Error
+              ? `Please sign up first. Unable to end this session: ${signOutError.message}`
+              : "Please sign up first. Unable to end this session.");
+          });
+        return;
+      }
+
       router.replace("/");
       return;
     }
@@ -266,6 +292,7 @@ export default function AuthPage() {
                     {isGoogleSubmitting ? "Connecting..." : "Sign in with a G-Suite account"}
                   </button>
                   <p className="text-center text-xs text-slate-600">Use your @{INSTITUTION_EMAIL_DOMAIN} account only.</p>
+                  <p className="text-center text-xs text-slate-600">New to Tanglaw? Choose Sign Up first to save your full name and year level.</p>
                   <div className="flex items-center gap-3 text-xs text-slate-500">
                     <span className="h-px flex-1 bg-slate-300/70" />
                     or use email and password
