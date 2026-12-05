@@ -1,8 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowUpRight, Check, ImagePlus, LayoutPanelTop, Moon, Sparkles, Sun, UsersRound } from "lucide-react";
+import { ArrowUpRight, Check, ImagePlus, LayoutPanelTop, Moon, Sparkles, Sun, Type, UsersRound } from "lucide-react";
 import { useAppearance, type AppearanceTheme } from "@/components/AppearanceProvider";
 import { useProgress } from "@/components/ProgressProvider";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
@@ -10,20 +9,12 @@ import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
 type ProfilePreferences = {
   compactLayout: boolean;
   reduceMotion: boolean;
+  showLearningStats: boolean;
   discoverableProfile: boolean;
-  showMascot: boolean;
-  showKirby: boolean;
+  shareLearningProgress: boolean;
   theme: AppearanceTheme;
 };
-type TogglePreference = "compactLayout" | "reduceMotion" | "discoverableProfile" | "showMascot" | "showKirby";
-type CommunityPostEligibility = {
-  userId: string;
-  createdAt: string | null;
-  error: string | null;
-};
-
-const COMPANION_PREFERENCE_KEYS = ["showMascot", "showKirby"] as const;
-const MAX_EQUIPPED_COMPANIONS = 5;
+type TogglePreference = "compactLayout" | "reduceMotion" | "showLearningStats" | "discoverableProfile" | "shareLearningProgress";
 
 function readPreferences(value: unknown): ProfilePreferences {
   const saved = typeof value === "object" && value !== null
@@ -33,9 +24,9 @@ function readPreferences(value: unknown): ProfilePreferences {
   return {
     compactLayout: saved.compactLayout === true,
     reduceMotion: saved.reduceMotion === true,
+    showLearningStats: saved.showLearningStats !== false,
     discoverableProfile: saved.discoverableProfile !== false,
-    showMascot: saved.showMascot !== false,
-    showKirby: saved.showKirby === true,
+    shareLearningProgress: saved.shareLearningProgress !== false,
     theme: saved.theme === "dark" ? "dark" : "light",
   };
 }
@@ -95,25 +86,12 @@ export function ProfileSettings({ profile = false }: { profile?: boolean }) {
   const [bio, setBio] = useState(initialBio);
   const [preferences, setPreferences] = useState(() => readPreferences(user?.user_metadata.profile_preferences));
   const [remainingChanges, setRemainingChanges] = useState<number | null>(null);
-  const [communityPostEligibility, setCommunityPostEligibility] = useState<CommunityPostEligibility | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSavingName, setIsSavingName] = useState(false);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [isSavingPreference, setIsSavingPreference] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const userId = user?.id;
-  const isAdminAccount = user?.email?.toLowerCase() === "rzie@test.com";
-  const currentCommunityPostEligibility = communityPostEligibility?.userId === userId
-    ? communityPostEligibility
-    : null;
-  const communityPostDate = currentCommunityPostEligibility?.createdAt ?? null;
-  const communityPostError = currentCommunityPostEligibility?.error ?? null;
-  const isCheckingCommunityPost = Boolean(userId && !isAdminAccount && !currentCommunityPostEligibility);
-  const canEquipKirby = isAdminAccount || (currentCommunityPostEligibility !== null && communityPostDate !== null);
-  const kirbyAcquiredAt = isAdminAccount ? user?.created_at : communityPostDate;
-  const equippedCompanionCount = COMPANION_PREFERENCE_KEYS.filter((key) => preferences[key]).length;
-  const hasReachedCompanionLimit = equippedCompanionCount >= MAX_EQUIPPED_COMPANIONS;
 
   useEffect(() => {
     let active = true;
@@ -140,53 +118,6 @@ export function ProfileSettings({ profile = false }: { profile?: boolean }) {
       active = false;
     };
   }, []);
-
-  useEffect(() => {
-    let active = true;
-    if (!userId || isAdminAccount) return;
-
-    const checkCommunityPost = async () => {
-      await Promise.resolve();
-      if (!active) return;
-      if (!isSupabaseConfigured()) {
-        setCommunityPostEligibility({
-          userId,
-          createdAt: null,
-          error: "Community post eligibility is unavailable until Supabase is configured.",
-        });
-        return;
-      }
-
-      try {
-        const { data, error: postError } = await getSupabaseClient()
-          .from("community_posts")
-          .select("created_at")
-          .eq("user_id", userId)
-          .order("created_at", { ascending: true })
-          .limit(1)
-          .maybeSingle();
-        if (postError) throw postError;
-        if (active) {
-          setCommunityPostEligibility({ userId, createdAt: data?.created_at ?? null, error: null });
-        }
-      } catch (eligibilityError: unknown) {
-        if (active) {
-          setCommunityPostEligibility({
-            userId,
-            createdAt: null,
-            error: eligibilityError instanceof Error
-              ? eligibilityError.message
-              : "Unable to verify your community post.",
-          });
-        }
-      }
-    };
-
-    void checkCommunityPost();
-    return () => {
-      active = false;
-    };
-  }, [userId, isAdminAccount]);
 
   const handleNameSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -255,18 +186,6 @@ export function ProfileSettings({ profile = false }: { profile?: boolean }) {
     if (isSavingPreference || isSavingProfile) return;
     setError(null);
     setNotice(null);
-    if (key === "showKirby" && !canEquipKirby) {
-      setError("Create at least one community post to unlock this companion.");
-      return;
-    }
-    if (
-      COMPANION_PREFERENCE_KEYS.some((companionKey) => companionKey === key)
-      && !preferences[key]
-      && hasReachedCompanionLimit
-    ) {
-      setError(`You can equip up to ${MAX_EQUIPPED_COMPANIONS} companions at a time.`);
-      return;
-    }
     const updatedPreferences = { ...preferences, theme, [key]: !preferences[key] };
     setPreferences(updatedPreferences);
 
@@ -394,91 +313,6 @@ export function ProfileSettings({ profile = false }: { profile?: boolean }) {
           </div>
         </section>
 
-        <section className="profile-settings-group" aria-labelledby="companions-heading">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-sky-200">Collection</p>
-            <h3 id="companions-heading" className="mt-1 text-lg font-semibold text-white">Your companions</h3>
-            <p className="mt-1 text-sm leading-6 text-slate-400">Choose which companion appears around the website.</p>
-            <p className="mt-1 text-xs text-slate-400">
-              Equipped: {equippedCompanionCount} of {MAX_EQUIPPED_COMPANIONS}
-            </p>
-          </div>
-          <div className="mt-4 flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-            <div className="flex h-20 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-950/30">
-              <Image
-                src="/pixel-cat.gif"
-                alt="Animated pixel cat"
-                width={498}
-                height={277}
-                unoptimized
-                className="h-auto w-full"
-              />
-            </div>
-            <div className="min-w-0">
-              <p className="font-medium text-slate-100">Pixel cat</p>
-              <p className="mt-1 text-xs leading-5 text-slate-400">
-                Acquired {user?.created_at ? new Date(user.created_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "date unavailable"}
-              </p>
-            </div>
-          </div>
-          <ToggleRow
-            checked={preferences.showMascot}
-            description={preferences.showMascot
-              ? "The pixel cat is equipped and visible."
-              : hasReachedCompanionLimit
-                ? `Unequip a companion first. You can equip up to ${MAX_EQUIPPED_COMPANIONS}.`
-                : "Equip the pixel cat to show it around the website."}
-            disabled={isSavingPreference || isSavingProfile || (!preferences.showMascot && hasReachedCompanionLimit)}
-            icon={Sparkles}
-            label="Equip pixel cat"
-            onChange={() => void updatePreference("showMascot")}
-          />
-          <div className="mt-4 flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-            <div className="flex h-20 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-950/30">
-              <Image
-                src="/rainbow-star.gif"
-                alt="Pink character riding a rainbow"
-                width={498}
-                height={364}
-                unoptimized
-                className="h-auto w-[76.1%]"
-              />
-            </div>
-            <div className="min-w-0">
-              <p className="font-medium text-slate-100">Rainbow rider</p>
-              <p className="mt-1 text-xs leading-5 text-slate-400">
-                {communityPostError
-                  ? "Unable to verify whether this companion is unlocked."
-                  : canEquipKirby
-                    ? `Acquired ${kirbyAcquiredAt ? new Date(kirbyAcquiredAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "date unavailable"}`
-                    : "Create at least one community post to unlock this companion."}
-              </p>
-            </div>
-          </div>
-          <ToggleRow
-            checked={preferences.showKirby}
-            description={communityPostError
-              ? "Eligibility could not be verified. Try again later."
-              : !canEquipKirby
-                ? "Post at least once in Community to unlock this companion."
-                : preferences.showKirby
-                  ? "The rainbow rider is equipped and visible."
-                  : hasReachedCompanionLimit
-                    ? `Unequip a companion first. You can equip up to ${MAX_EQUIPPED_COMPANIONS}.`
-                    : "Equip the rainbow rider to show it around the website."}
-            disabled={
-              isSavingPreference
-              || isSavingProfile
-              || isCheckingCommunityPost
-              || !canEquipKirby
-              || (!preferences.showKirby && hasReachedCompanionLimit)
-            }
-            icon={Sparkles}
-            label="Equip rainbow rider"
-            onChange={() => void updatePreference("showKirby")}
-          />
-        </section>
-
         <section className="profile-settings-group" aria-labelledby="preferences-heading">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-sky-200">Preferences</p>
@@ -488,7 +322,7 @@ export function ProfileSettings({ profile = false }: { profile?: boolean }) {
             <div className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-sm font-medium text-slate-100">Appearance</p>
-                <p className="mt-1 text-xs leading-5 text-slate-400">Choose light or dark mode across Tanglaw.</p>
+                <p className="mt-1 text-xs leading-5 text-slate-400">Choose light or dark mode across dEEvelop Learning.</p>
               </div>
               <div role="group" aria-label="Choose appearance" className="appearance-selector inline-flex w-fit rounded-full p-1">
                 <button
@@ -530,12 +364,28 @@ export function ProfileSettings({ profile = false }: { profile?: boolean }) {
               onChange={() => void updatePreference("reduceMotion")}
             />
             <ToggleRow
+              checked={preferences.showLearningStats}
+              description="Show your progress cards on the profile overview."
+              disabled={isSavingPreference || isSavingProfile}
+              icon={Type}
+              label="Show learning stats"
+              onChange={() => void updatePreference("showLearningStats")}
+            />
+            <ToggleRow
               checked={preferences.discoverableProfile}
               description="Let other students find and view your profile in People."
               disabled={isSavingPreference || isSavingProfile}
               icon={UsersRound}
               label="Discoverable profile"
               onChange={() => void updatePreference("discoverableProfile")}
+            />
+            <ToggleRow
+              checked={preferences.shareLearningProgress}
+              description="Show or hide your completed lessons and quiz progress on your People profile."
+              disabled={isSavingPreference || isSavingProfile}
+              icon={Type}
+              label="Share learning progress in People"
+              onChange={() => void updatePreference("shareLearningProgress")}
             />
           </div>
           <p className="mt-2 text-xs leading-5 text-slate-500" role="status">

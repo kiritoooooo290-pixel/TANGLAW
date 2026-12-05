@@ -28,34 +28,6 @@ body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
-.page-container {
-  width: 100%;
-  max-width: var(--page-container-width, 80rem);
-  margin-inline: auto;
-  padding-inline: clamp(1rem, 3.5vw, 2rem);
-}
-
-.page-container--content {
-  --page-container-width: 64rem;
-}
-
-.page-container--reading {
-  --page-container-width: 56rem;
-}
-
-.page-container--narrow {
-  --page-container-width: 48rem;
-}
-
-.page-main {
-  padding-block: clamp(1.75rem, 3.5vw, 2.75rem) clamp(3rem, 5vw, 4rem);
-}
-
-.page-card {
-  border-radius: clamp(1.25rem, 2vw, 2rem);
-  padding: clamp(1.25rem, 2.5vw, 2rem);
-}
-
 @keyframes ai-tutor-enter {
   from {
     opacity: 0;
@@ -642,10 +614,7 @@ html[data-theme="dark"] .profile-avatar-crop-panel .hover\:bg-slate-50:hover {
 }
 
 .profile-main {
-  width: 100%;
-  max-width: 80rem;
-  margin-inline: auto;
-  padding-inline: clamp(1rem, 3.5vw, 2rem);
+  padding-inline: clamp(0.5rem, 0.75vw, 1rem);
 }
 
 .profile-layout {
@@ -686,8 +655,7 @@ html[data-theme="dark"] .profile-avatar-crop-panel .hover\:bg-slate-50:hover {
 
 .profile-navbar > div:first-child {
   width: 100%;
-  max-width: 80rem;
-  margin-inline: auto;
+  max-width: none;
 }
 
 .profile-progress-track {
@@ -835,7 +803,7 @@ html[data-theme="dark"] .profile-avatar-crop-panel .hover\:bg-slate-50:hover {
 
 @media (max-width: 640px) {
   .profile-main {
-    padding-inline: 1rem;
+    padding-inline: 0.75rem;
     padding-top: 1rem;
   }
 

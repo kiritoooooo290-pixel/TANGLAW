@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Fredoka } from "next/font/google";
-import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 
 const fredoka = Fredoka({ subsets: ["latin"], weight: "700" });
@@ -12,7 +11,7 @@ export default function GamesPage() {
     <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(186,230,253,0.38),_rgba(248,250,252,0.96)_38%,_rgba(255,255,255,1)_100%)] text-slate-900">
       <Navbar />
 
-      <main className="page-main page-container">
+      <main className="mx-auto w-full max-w-7xl px-4 pb-10 pt-6 sm:px-6 lg:px-8 lg:pt-8">
         <Link
           href="/simulation"
           className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/60 px-4 py-2 text-sm font-medium text-slate-600 shadow-sm backdrop-blur-xl transition hover:bg-white hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2"
@@ -68,7 +67,6 @@ export default function GamesPage() {
           </Link>
         </section>
       </main>
-      <Footer />
     </div>
   );
 }

@@ -199,11 +199,6 @@ export function CommunityPostInteractions({
   const handleComment = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!ensureSignedIn() || busyAction) return;
-    const cleanedComment = commentText.trim();
-    if (cleanedComment.length < 1 || cleanedComment.length > 2000) {
-      setError("Enter a comment between 1 and 2,000 characters.");
-      return;
-    }
     setError(null);
     setNotice(null);
     setBusyAction("comment");
@@ -211,7 +206,7 @@ export function CommunityPostInteractions({
       const { error: commentError } = await getSupabaseClient()
         .rpc("create_community_post_comment", {
           target_post_id: post.id,
-          comment_content: cleanedComment,
+          comment_content: commentText.trim(),
         });
       if (commentError) throw commentError;
       setCommentText("");

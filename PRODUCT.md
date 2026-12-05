@@ -8,49 +8,48 @@ web
 
 ## Users
 
-The primary users are Electrical Engineering students who want to explore renewable energy through interactive simulations and connect with their student community.
+The primary users are electrical engineering students who need structured learning support, guided practice, and a way to stay motivated and connected with peers. The app is designed around academic workflows: learning lessons, completing quizzes, tracking progress, and participating in a student community around engineering topics.
 
 ## Product Purpose
 
-Tanglaw is a free renewable energy simulation hub and student community for Electrical Engineering students. It helps students explore engineering concepts through interactive simulations, an AI study partner, and community discussion.
+`dEEvelop Learning` helps Electrical Engineering students build understanding and confidence in core concepts by combining lesson-based learning, hands-on circuit practice, quiz feedback, and community discussion. Success means students complete learning activities, improve their understanding of course material, stay engaged with the platform, and can learn from peers and tutors in a supportive environment.
 
 ## Positioning
 
-Tanglaw combines hands-on engineering simulations with a student community. It is built for Electrical Engineering education and applied exploration.
+This product sits between a course portal and a student learning community. It is not a generic LMS; it is specifically shaped around Electrical Engineering education, circuit concepts, guided explanations, and a student network that supports practice and accountability.
 
 ## Operating Context
 
-The platform is a Next.js web app backed by Supabase for authentication, profile data, community posts, and roster-based access rules. Students sign in with approved email or Google accounts, explore simulations, update profile preferences, and may participate in a People directory, follows, private gallery assets, and community posts. The project's README and migration files describe the expected implementation details and required Supabase configuration for production and local development.
+The platform is a Next.js web app backed by Supabase for authentication, profile data, learning progress, community posts, and roster-based access rules. Students sign in with approved email or Google accounts, work through learning content and quiz checkpoints, update profile preferences, and may participate in a People directory, follows, private gallery assets, and community posts. The project's README and migration files describe the expected implementation details and required Supabase configuration for production and local development.
 
 ## Capabilities and Constraints
 
-- The simulation area currently includes an interactive circuit lab, with renewable energy as the product's academic focus.
-- An AI study partner supports general engineering, energy, and simulation questions.
-- The former Learn and Quiz pages have been removed. Their Supabase migrations and existing records are retained, but the current app no longer reads or writes that progress.
+- Current lesson catalog centers on Electrical Circuits 1, with other subjects listed for future expansion.
+- Lesson progress, quiz results, and learning events are stored per user in Supabase.
 - Community content is authenticated, moderated, and kept private until approved.
 - Profile features include avatar, cover, gallery uploads, privacy controls, follow counts, and discoverability settings.
-- The AI assistant provides general study support and does not rely on a lesson catalog.
+- The tutor uses the approved lesson explanation and challenge content as its source of truth, with hint-level research logging enabled in configured database migrations.
 - Access rules are intentionally constrained: rostered or approved users are allowed into the app; non-rostered accounts are rejected.
 - The app requires a configured Supabase project and env vars before the full auth and community workflows can run.
 
 ## Brand Commitments
 
-The product name is `Tanglaw`. The experience is academic, modern, and student-first, with a renewable energy and engineering focus. The visual identity uses a clean, bright aesthetic with sky-blue accents, generous responsive spacing, and practical, approachable copy.
+The product name is `dEEvelop Learning`. The experience is academic, modern, and student-first, with a clear engineering emphasis and a supportive learning-community tone. The repository's UI language uses a clean, bright learning aesthetic with sky-blue accents and practical, approachable product copy.
 
 ## Evidence on Hand
 
-- `README.md` documents the simulation and community platform, Supabase setup, and required database migrations.
-- `app/page.tsx` introduces Tanglaw as a renewable energy simulation hub with community and AI assistant entry points.
+- `README.md` documents the learning platform, Supabase setup, and required database migrations.
+- `app/page.tsx` establishes the app as an Electrical Engineering learning hub with subject exploration, learning progress, and community entry points.
 - `package.json` confirms the project is a Next.js 16 + React 19 + TypeScript app using Supabase and Tailwind.
 - `supabase/migrations/` contains the database schema for learning progress, community posts, profiles, follows, notifications, and roster rules.
 
 ## Product Principles
 
-- Keep hands-on exploration and clear academic support at the center of the experience.
+- Keep learning outcomes and feedback at the center of the experience.
 - Design for technical rigor in Electrical Engineering concepts and applied practice.
 - Support student belonging through community, peer visibility, and legitimate social learning.
 - Respect privacy, roster restrictions, and role-based access to sensitive user data.
-- Prioritize approachable simulations and meaningful student connection.
+- Prioritize clear, structured progression from lesson to quiz to mastery.
 
 ## Accessibility & Inclusion
 

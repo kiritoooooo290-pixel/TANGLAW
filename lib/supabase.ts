@@ -1,10 +1,20 @@
-import { getSupabaseConfig } from "@/utils/supabase/config";
-import { createClient } from "@/utils/supabase/client";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/lib/database.types";
+
+let browserClient: SupabaseClient<Database> | null = null;
 
 export function isSupabaseConfigured() {
-  return getSupabaseConfig() !== null;
+  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 }
 
 export function getSupabaseClient() {
-  return createClient();
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  if (!url || !anonKey) {
+    throw new Error("Supabase is not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY.");
+  }
+
+  browserClient ??= createClient<Database>(url, anonKey);
+  return browserClient;
 }

@@ -4,6 +4,7 @@ import { ArrowUpRight, Search, UserRound, UserRoundCheck, UserRoundPlus } from "
 import Link from "next/link";
 import { type FormEvent, useState } from "react";
 import { Footer } from "@/components/Footer";
+import { circuitLessons, quizTopicLabels } from "@/lib/mockData";
 import { Navbar } from "@/components/Navbar";
 import { useProgress } from "@/components/ProgressProvider";
 import { getSupabaseClient } from "@/lib/supabase";
@@ -23,12 +24,23 @@ type FollowStats = {
   is_following: boolean;
 };
 
+type LearningProgress = {
+  user_id: string;
+  learning_progress_visible: boolean;
+  completed_lesson_ids: string[];
+  quiz_attempt_count: number;
+  total_answers: number;
+  correct_answers: number;
+  weakest_topic: keyof typeof quizTopicLabels | null;
+};
+
 export default function PeoplePage() {
   const { status, user } = useProgress();
   const [query, setQuery] = useState("");
   const [submittedQuery, setSubmittedQuery] = useState("");
   const [profiles, setProfiles] = useState<ProfileResult[]>([]);
   const [stats, setStats] = useState<FollowStats[]>([]);
+  const [learningProgress, setLearningProgress] = useState<LearningProgress[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [busyUserId, setBusyUserId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -40,6 +52,7 @@ export default function PeoplePage() {
       setError("Enter at least 2 characters to search for people.");
       setProfiles([]);
       setStats([]);
+      setLearningProgress([]);
       return;
     }
 
@@ -55,17 +68,26 @@ export default function PeoplePage() {
       setProfiles(results);
       if (results.length === 0) {
         setStats([]);
+        setLearningProgress([]);
         return;
       }
 
       const targetUserIds = results.map((profile) => profile.user_id);
-      const { data: followStats, error: statsError } = await supabase
-        .rpc("get_user_follow_stats", { target_user_ids: targetUserIds });
+      const [
+        { data: followStats, error: statsError },
+        { data: progress, error: progressError },
+      ] = await Promise.all([
+        supabase.rpc("get_user_follow_stats", { target_user_ids: targetUserIds }),
+        supabase.rpc("get_discoverable_learning_progress", { target_user_ids: targetUserIds }),
+      ]);
       if (statsError) throw statsError;
+      if (progressError) throw progressError;
       setStats(followStats);
+      setLearningProgress(progress);
     } catch (searchError: unknown) {
       setProfiles([]);
       setStats([]);
+      setLearningProgress([]);
       setError(searchError instanceof Error ? searchError.message : "Unable to search for people.");
     } finally {
       setIsSearching(false);
@@ -97,14 +119,14 @@ export default function PeoplePage() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <Navbar />
-      <main className="page-main page-container page-container--content">
-        <section className="page-card border border-slate-200 bg-white shadow-sm">
+      <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+        <section className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
           <div className="flex items-center gap-3 text-sky-700">
             <UserRound className="h-6 w-6" />
             <p className="text-sm font-medium uppercase tracking-[0.14em]">People</p>
           </div>
           <h1 className="mt-4 text-3xl font-semibold tracking-tight text-slate-900">Find your people</h1>
-          <p className="mt-2 text-sm leading-6 text-slate-600">Find classmates and connect with fellow Electrical Engineering students.</p>
+          <p className="mt-2 text-sm leading-6 text-slate-600">Find classmates, compare learning stages, and connect with students working on similar topics.</p>
 
           {status === "loading" && <p role="status" className="mt-6 text-sm text-slate-500">Checking your account...</p>}
           {status === "unconfigured" && <p role="alert" className="mt-6 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Connect Supabase to search for people.</p>}
@@ -147,6 +169,7 @@ export default function PeoplePage() {
                 <ul className="mt-6 space-y-3">
                   {profiles.map((profile) => {
                     const followStats = stats.find((item) => item.user_id === profile.user_id);
+                    const progress = learningProgress.find((item) => item.user_id === profile.user_id);
                     const isSelf = profile.user_id === user.id;
                     const isBusy = busyUserId === profile.user_id;
                     return (
@@ -162,6 +185,24 @@ export default function PeoplePage() {
                             <p className="mt-0.5 text-xs capitalize text-slate-500">
                               {profile.role}{profile.role === "student" && profile.year_level ? ` · ${profile.year_level}` : ""}
                             </p>
+                            {progress?.learning_progress_visible && (
+                              <p className="mt-1 text-xs text-slate-600">
+                                {progress.completed_lesson_ids.length}/{circuitLessons.length} lessons complete
+                                <span className="mx-1.5" aria-hidden="true">·</span>
+                                {progress.total_answers
+                                  ? `${Math.round((progress.correct_answers / progress.total_answers) * 100)}% quiz accuracy`
+                                  : "No quiz results yet"}
+                                {progress.weakest_topic && (
+                                  <>
+                                    <span className="mx-1.5" aria-hidden="true">·</span>
+                                    Practicing {quizTopicLabels[progress.weakest_topic]}
+                                  </>
+                                )}
+                              </p>
+                            )}
+                            {progress && !progress.learning_progress_visible && (
+                              <p className="mt-1 text-xs text-slate-500">Learning progress not shared</p>
+                            )}
                             {followStats && (
                               <p className="mt-1 text-xs text-slate-600">
                                 {followStats.followers_count} {followStats.followers_count === 1 ? "Follower" : "Followers"}

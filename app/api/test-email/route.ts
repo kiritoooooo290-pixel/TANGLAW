@@ -18,7 +18,7 @@ export async function GET() {
 
   const resend = new Resend(apiKey);
   const { data, error } = await resend.emails.send({
-    from: "Tanglaw <onboarding@resend.dev>",
+    from: "dEEvelop Learning <onboarding@resend.dev>",
     to: [recipient],
     subject: "Resend test",
     html: "<p>It works! Email is set up.</p>",

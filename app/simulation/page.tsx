@@ -5,7 +5,6 @@ import { Fredoka } from "next/font/google";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, CircuitBoard, Sparkles } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
 
 const fredoka = Fredoka({ subsets: ["latin"], weight: "700" });
 
@@ -18,7 +17,7 @@ export default function SimulationPage() {
     <div className="simulation-page min-h-screen bg-[radial-gradient(circle_at_top,_rgba(186,230,253,0.38),_rgba(248,250,252,0.96)_38%,_rgba(255,255,255,1)_100%)] text-slate-900">
       <Navbar />
 
-      <main className="page-main page-container">
+      <main className="mx-auto w-full max-w-7xl px-4 pb-10 pt-6 sm:px-6 lg:px-8 lg:pt-8">
         {activeTab === "browse" && (
           <>
             <header className="mb-6 flex flex-col gap-4 sm:mb-8 md:flex-row md:items-center md:gap-10">
@@ -174,13 +173,12 @@ export default function SimulationPage() {
                 <a href="https://www.falstad.com/circuit/" target="_blank" rel="noreferrer" className="font-medium text-sky-700 underline decoration-sky-300 underline-offset-2 hover:text-sky-900">
                   Paul Falstad / Falstad.com
                 </a>
-                . Tanglaw does not claim ownership of this simulation.
+                . dEEvelop Learning does not claim ownership of this simulation.
               </p>
             </div>
           </section>
         )}
       </main>
-      <Footer />
     </div>
   );
 }

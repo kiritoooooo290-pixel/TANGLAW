@@ -24,8 +24,8 @@ export function PostCard({ post, appearance = "default" }: { post: Post; appeara
       {isFeed ? (
         <div>
           <div className={`flex flex-wrap items-center gap-2 text-[11px] ${isLight ? "text-slate-500" : "text-slate-400"}`}>
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-blue-700 text-[10px] font-extrabold text-white">T</span>
-            <span className={`font-semibold ${isLight ? "text-slate-700" : "text-slate-200"}`}>Tanglaw</span>
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-blue-700 text-[10px] font-extrabold text-white">dE</span>
+            <span className={`font-semibold ${isLight ? "text-slate-700" : "text-slate-200"}`}>dEEvelop</span>
             <span className={isLight ? "text-slate-400" : "text-slate-600"}>•</span>
             <span className={`rounded-full border px-2 py-1 font-medium ${isLight ? "border-sky-200 bg-sky-100 text-sky-700" : "border-sky-400/30 bg-sky-500/10 text-sky-200"}`}>{post.category}</span>
             <span className={isLight ? "text-slate-400" : "text-slate-600"}>•</span>
