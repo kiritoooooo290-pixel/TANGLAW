@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fredoka, Geist, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import { AuthGate } from "@/components/AuthGate";
 import { AiTutor } from "@/components/AiTutor";
 import { AppearanceProvider } from "@/components/AppearanceProvider";
 import { DraggableMascot } from "@/components/DraggableMascot";
@@ -42,11 +43,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="min-h-full w-full min-w-0 bg-slate-50 text-slate-900">
         <ProgressProvider>
           <AppearanceProvider>
-            {children}
-            <AiTutor />
-            <FollowNotifications />
-            <DraggableMascot />
-            <DraggableMascot companion="rainbow-rider" />
+            <AuthGate>
+              {children}
+              <AiTutor />
+              <FollowNotifications />
+              <DraggableMascot />
+              <DraggableMascot companion="rainbow-rider" />
+            </AuthGate>
           </AppearanceProvider>
         </ProgressProvider>
         <Analytics />

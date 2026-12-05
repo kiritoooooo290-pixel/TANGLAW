@@ -30,7 +30,7 @@ export function Navbar({ appearance = "default" }: { appearance?: "default" | "d
     setSignOutError(null);
     try {
       await signOut();
-      router.push("/profile");
+      router.replace("/auth");
       setOpen(false);
     } catch (error) {
       setSignOutError(error instanceof Error ? error.message : "Unable to sign out.");

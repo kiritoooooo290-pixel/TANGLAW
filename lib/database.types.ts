@@ -81,6 +81,10 @@ export type Database = {
         Args: { new_display_name: string };
         Returns: number;
       };
+      complete_google_signup_profile: {
+        Args: { new_display_name: string; new_role: string; new_year_level: string };
+        Returns: undefined;
+      };
       get_community_post_engagement: {
         Args: { post_ids: string[] };
         Returns: CommunityPostEngagement[];
