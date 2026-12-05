@@ -228,14 +228,14 @@ export default function ProfilePage() {
     >
       <Navbar />
 
-      <main className="profile-main w-full pb-14 pt-7">
+      <main className="profile-main mx-auto w-full max-w-[96rem] pb-14 pt-7">
         <section className="profile-hero profile-glass overflow-hidden rounded-[2rem]">
           <ProfileCover key={`cover:${user.id}`} userId={user.id} />
           <div className="profile-hero-content pointer-events-none relative px-5 pb-6 sm:px-2 sm:pb-8">
-            <div className="profile-identity-row relative -mt-12 pointer-events-none flex flex-col gap-5 sm:-mt-[5.75rem] sm:flex-row sm:items-start sm:justify-between">
-              <div className="profile-identity pointer-events-auto flex items-start gap-4 sm:gap-3">
+            <div className="profile-identity-row relative -mt-12 pointer-events-none flex flex-col gap-5 md:-mt-[5.75rem] md:flex-row md:items-start md:justify-between">
+              <div className="profile-identity pointer-events-auto flex items-start gap-4 md:gap-3">
                 <ProfileAvatar key={`avatar:${user.id}`} userId={user.id} displayName={displayName} />
-                <div className="profile-name-block min-w-0 pb-1 sm:mt-[5.75rem]">
+                <div className="profile-name-block min-w-0 pb-1 md:mt-[5.75rem]">
                   <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sky-200 sm:translate-y-2">{role === "faculty" ? "Faculty profile" : "Student profile"}</p>
                   <h1 className="profile-display-name mt-1 text-2xl font-semibold leading-tight tracking-tight text-white sm:text-4xl">{displayName}</h1>
                   <div className="profile-details-row mt-2 text-sm text-slate-300">
