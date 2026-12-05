@@ -19,7 +19,7 @@ export default function HomePage() {
       <Navbar />
 
       <main>
-        <section className="mx-auto flex min-h-[min(760px,calc(100svh-5rem))] max-w-7xl flex-col items-center px-5 pb-16 pt-12 text-center sm:px-8 sm:pt-16 lg:justify-center lg:pb-24">
+        <section className="mx-auto flex min-h-[min(760px,calc(100svh-5rem))] max-w-7xl flex-col items-center px-4 pb-16 pt-12 text-center sm:px-6 sm:pt-16 lg:justify-center lg:px-8 lg:pb-24">
           <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200/80 bg-white/75 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-emerald-800 shadow-sm shadow-emerald-950/5 sm:text-sm">
             <Sun className="h-4 w-4" aria-hidden="true" />
             Renewable Energy Simulation Hub
@@ -48,7 +48,7 @@ export default function HomePage() {
 
         {isSignedIn ? (
           <>
-            <section className="mx-auto grid max-w-7xl gap-8 px-5 pb-12 sm:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-10 lg:pb-16">
+            <section className="mx-auto grid max-w-7xl gap-8 px-4 pb-12 sm:px-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-10 lg:px-8 lg:pb-16">
               <div>
                 <p className="text-sm font-semibold uppercase tracking-[0.14em] text-sky-700">Your workspace</p>
                 <h2 className="mb-5 mt-2 text-2xl font-semibold tracking-tight text-slate-900">Learning progress</h2>
@@ -73,7 +73,7 @@ export default function HomePage() {
               </div>
             </section>
 
-            <section className="mx-auto max-w-7xl px-5 pb-16 sm:px-8">
+            <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
               <div className="rounded-3xl border border-slate-200/80 bg-white/70 p-5 shadow-sm sm:p-8">
                 <div className="grid gap-6 md:grid-cols-3">
                   <div>
@@ -96,7 +96,7 @@ export default function HomePage() {
             </section>
           </>
         ) : (
-          <section className="mx-auto grid w-full max-w-4xl gap-3 px-5 pb-16 text-left sm:grid-cols-3 sm:gap-4 sm:px-8">
+          <section className="mx-auto grid w-full max-w-4xl gap-3 px-4 pb-16 text-left sm:grid-cols-2 sm:gap-4 sm:px-6 lg:grid-cols-3 lg:px-8">
             {[
               {
                 icon: <Zap className="h-5 w-5" aria-hidden="true" />,

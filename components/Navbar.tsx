@@ -11,8 +11,6 @@ const navItems = [
   { label: "Home", href: "/" },
   { label: "Community", href: "/community" },
   { label: "People", href: "/people" },
-  { label: "Learn", href: "/learn" },
-  { label: "Quiz", href: "/quiz" },
   { label: "Simulation", href: "/simulation" },
 ];
 
@@ -40,7 +38,7 @@ export function Navbar({ appearance = "default" }: { appearance?: "default" | "d
   };
 
   return (
-    <header className={`${isDark ? "profile-navbar" : ""} sticky top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4 ${isDark ? "lg:px-8 2xl:px-12" : ""}`}>
+    <header className={`${isDark ? "profile-navbar" : ""} sticky top-0 z-50 px-4 pt-3 sm:px-6 sm:pt-4 ${isDark ? "lg:px-8 2xl:px-12" : "lg:px-8"}`}>
       <div className={`${isDark ? "liquid-glass-dark w-full max-w-none" : "mx-auto max-w-7xl border border-white/90 bg-white/90 shadow-[0_12px_36px_rgba(15,23,42,0.08)] backdrop-blur-xl"} flex items-center justify-between rounded-2xl px-4 py-3 sm:px-6`}>
         <Link href="/" className={`flex items-center gap-2.5 text-lg font-bold tracking-tight ${isDark ? "text-white" : "text-slate-950"}`}>
           <span className={`inline-flex h-9 w-9 items-center justify-center rounded-xl ${isDark ? "bg-white/[0.1] text-emerald-200" : "bg-emerald-50 text-emerald-700"}`}>

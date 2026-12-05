@@ -138,18 +138,18 @@ export default function AuthPage() {
   };
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10 sm:px-6">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-6 sm:px-6 sm:py-10">
       <div className="pointer-events-none absolute left-[10%] top-[12%] h-56 w-56 rounded-full bg-sky-200/50 blur-3xl" />
       <div className="pointer-events-none absolute bottom-[8%] right-[8%] h-64 w-64 rounded-full bg-cyan-200/45 blur-3xl" />
 
-      <section className="liquid-glass relative grid w-full max-w-4xl overflow-hidden rounded-[2rem] lg:grid-cols-[0.9fr_1.1fr]">
-        <div className="flex flex-col justify-between border-b border-white/40 p-7 sm:p-10 lg:border-b-0 lg:border-r">
+      <section className="liquid-glass relative grid w-full max-w-4xl overflow-hidden rounded-3xl sm:rounded-[2rem] lg:grid-cols-[0.9fr_1.1fr]">
+        <div className="flex flex-col justify-between border-b border-white/40 p-5 sm:p-8 lg:border-b-0 lg:border-r lg:p-10">
           <div>
             <Link href="/" className="inline-flex rounded-xl border border-white/70 bg-white/55 px-3 py-2 text-lg font-semibold text-sky-700 shadow-sm">
               Tanglaw
             </Link>
-            <p className="mt-12 text-sm font-medium uppercase tracking-[0.16em] text-sky-700">Learning workspace</p>
-            <h1 className="mt-3 max-w-sm text-4xl font-semibold tracking-tight text-slate-900">Pick up where your curiosity left off.</h1>
+            <p className="mt-8 text-sm font-medium uppercase tracking-[0.16em] text-sky-700 sm:mt-12">Learning workspace</p>
+            <h1 className="mt-3 max-w-sm text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">Pick up where your curiosity left off.</h1>
             <p className="mt-5 max-w-sm text-base leading-7 text-slate-600">Sign in to continue your electrical engineering lessons and keep your progress synced to your account.</p>
           </div>
 
@@ -159,7 +159,7 @@ export default function AuthPage() {
           </div>
         </div>
 
-        <div className="bg-white/25 p-7 sm:p-10">
+        <div className="bg-white/25 p-5 sm:p-8 lg:p-10">
           <div className="flex rounded-full border border-white/60 bg-white/35 p-1 text-sm font-medium text-slate-600">
             <button
               type="button"
